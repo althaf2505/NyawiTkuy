@@ -3,8 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\ProductDocument;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PublicController extends Controller
 {
@@ -54,6 +57,8 @@ class PublicController extends Controller
     {
         abort_unless($product->is_active, 404);
 
+        $product->load('documents');
+
         return view('public.product', [
             'product' => $product,
             'relatedProducts' => Product::query()
@@ -63,6 +68,17 @@ class PublicController extends Controller
                 ->take(3)
                 ->get(),
         ]);
+    }
+
+    public function downloadProductDocument(ProductDocument $document): StreamedResponse
+    {
+        abort_unless($document->is_public && $document->product && $document->product->is_active, 404);
+        abort_unless(Storage::disk('public')->exists($document->file_path), 404);
+
+        return Storage::disk('public')->download(
+            $document->file_path,
+            $document->title . '.' . pathinfo($document->file_path, PATHINFO_EXTENSION)
+        );
     }
 
     public function page(string $page): View

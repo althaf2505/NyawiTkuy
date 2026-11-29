@@ -53,6 +53,31 @@
                         <p class="detail-description">Rincian parameter uji laboratorium lengkap dikonfirmasikan pada dokumen penawaran resmi.</p>
                     @endif
                 </section>
+                <section class="specs">
+                    <h2>Dokumen Pendukung Mutu & Sertifikasi</h2>
+                    @if($product->documents && $product->documents->where('is_public', true)->isNotEmpty())
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+                            @foreach($product->documents->where('is_public', true) as $pDoc)
+                                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:white; border:1px solid var(--line); border-radius:4px;">
+                                    <div>
+                                        <strong style="color:var(--forest); font-size:13px;">{{ $pDoc->title }}</strong>
+                                        <div style="font-size:11px; color:var(--muted)">{{ $pDoc->document_type }} ({{ $pDoc->file_size ? round($pDoc->file_size / 1024) . ' KB' : 'PDF' }})</div>
+                                    </div>
+                                    <a href="{{ route('products.documents.download', $pDoc) }}" class="button button-secondary" style="font-size:11px; padding:6px 14px;">Unduh Dokumen ↓</a>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="detail-description">Sertifikat Analisis (COA), Sertifikasi RSPO, Halal, dan Material Safety Data Sheet (MSDS) dilampirkan lengkap pada tahap penawaran resmi (Quotation).</p>
+                    @endif
+                </section>
+                <div style="background:var(--ivory); border:1px solid var(--line); border-radius:6px; padding:18px; margin-bottom:28px;">
+                    <div style="font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--brass); margin-bottom:6px;">Informasi Eksportir Resmi</div>
+                    <div style="font-weight:700; color:var(--forest); font-size:14px;">PT PalmTrade Nusantara Indonesia</div>
+                    <div style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.6;">
+                        Eksportir berlisensi komoditas kelapa sawit Indonesia. Anggota Gapki & RSPO. Menyediakan pengapalan bulk vessel & flexibag container ke pelabuhan global.
+                    </div>
+                </div>
                 <section class="inquiry">
                     <h2>Ajukan Permintaan Harga (RFQ)</h2>
                     <p>Harga resmi dan syarat pembayaran (FOB/CIF, L/C, T/T) diformulasikan berdasarkan kuantitas, waktu pengiriman, dan pelabuhan tujuan Anda.</p>

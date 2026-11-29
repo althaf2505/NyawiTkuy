@@ -38,6 +38,15 @@ return [
             'report' => false,
         ],
 
+        // Restricted records such as payment evidence. Do not expose this disk
+        // through the public storage symlink.
+        'private' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private'),
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

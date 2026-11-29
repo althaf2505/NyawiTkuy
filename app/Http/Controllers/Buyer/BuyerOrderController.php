@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Buyer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderDocument;
 use App\Models\Payment;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BuyerOrderController extends Controller
 {
@@ -34,7 +36,7 @@ class BuyerOrderController extends Controller
     {
         abort_unless($order->user_id === $request->user()->id, 403);
 
-        $order->load(['items.product', 'payments.verifier', 'shipments.updates', 'quotation']);
+        $order->load(['items.product', 'payments.verifier', 'shipments.updates', 'quotation', 'documents']);
 
         return view('buyer.orders.show', [
             'order' => $order,
@@ -58,7 +60,9 @@ class BuyerOrderController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $filePath = $request->file('proof_file')->store('payments', 'public');
+        // Payment proofs are private financial records. They are served only through
+        // an authorized controller action, never from the public storage symlink.
+        $filePath = $request->file('proof_file')->store('payments', 'private');
 
         Payment::query()->create([
             'order_id' => $order->id,
@@ -72,5 +76,24 @@ class BuyerOrderController extends Controller
         ]);
 
         return back()->with('success', 'Payment proof submitted. Seller will verify your payment shortly.');
+    }
+
+    public function downloadPaymentProof(Request $request, Payment $payment): StreamedResponse
+    {
+        abort_unless($payment->order && $payment->order->user_id === $request->user()->id, 403);
+        abort_unless($payment->proof_file && Storage::disk('private')->exists($payment->proof_file), 404);
+
+        return Storage::disk('private')->download($payment->proof_file, 'payment-proof-'.$payment->payment_number.'.'.pathinfo($payment->proof_file, PATHINFO_EXTENSION));
+    }
+
+    public function downloadOrderDocument(Request $request, OrderDocument $document): StreamedResponse
+    {
+        abort_unless($document->order && $document->order->user_id === $request->user()->id, 403);
+        abort_unless(Storage::disk('private')->exists($document->file_path), 404);
+
+        return Storage::disk('private')->download(
+            $document->file_path,
+            $document->title . '.' . pathinfo($document->file_path, PATHINFO_EXTENSION)
+        );
     }
 }

@@ -54,14 +54,14 @@
             <div class="card-body">
                 @if($payment->proof_file)
                     <div style="margin-bottom:14px">
-                        <a href="{{ asset('storage/' . $payment->proof_file) }}" target="_blank" class="btn btn-secondary" style="width:100%">
+                        <a href="{{ route('admin.payments.proof', $payment) }}" class="btn btn-secondary" style="width:100%">
                             Buka Dokumen Bukti Ukuran Penuh ↗
                         </a>
                     </div>
                     @php $ext = pathinfo($payment->proof_file, PATHINFO_EXTENSION); @endphp
                     @if(in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'webp']))
                         <div style="border:1px solid var(--line); border-radius:6px; overflow:hidden">
-                            <img src="{{ asset('storage/' . $payment->proof_file) }}" alt="Bukti pembayaran" style="width:100%; display:block">
+                            <p style="color:var(--muted);font-size:12px">Bukti gambar dapat diunduh melalui tombol di atas.</p>
                         </div>
                     @else
                         <p style="color:var(--muted); font-size:13px">Dokumen berupa file PDF. Klik tombol di atas untuk membuka dan mengunduh slip.</p>

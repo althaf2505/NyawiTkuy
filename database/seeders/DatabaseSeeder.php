@@ -33,6 +33,19 @@ class DatabaseSeeder extends Seeder
                 'role' => 'buyer',
                 'company_name' => 'Demo Import Company',
                 'country' => 'Singapore',
+                'is_active' => true,
+            ],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'sales@palmtrade.demo'],
+            [
+                'name' => 'Demo Sales Coordinator',
+                'password' => 'password',
+                'role' => 'sales_representative',
+                'company_name' => 'PalmTrade Global Sales',
+                'country' => 'Indonesia',
+                'is_active' => true,
             ],
         );
 

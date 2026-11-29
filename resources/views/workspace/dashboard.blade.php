@@ -15,7 +15,7 @@
     </div>
 </div>
 
-<div class="grid-3" style="margin-bottom: 28px">
+<div class="{{ $workspace === 'admin' ? 'grid-4' : 'grid-3' }}" style="margin-bottom: 28px">
     @foreach($metrics as $metric)
         @php
             $indonesianLabel = match($metric['label']) {
@@ -33,6 +33,32 @@
         </div>
     @endforeach
 </div>
+
+@if($workspace === 'admin' && isset($summary))
+<div class="card" style="margin-bottom: 28px; background: linear-gradient(135deg, var(--forest) 0%, var(--green) 100%); color: white; border: none;">
+    <div class="card-body" style="padding: 24px 32px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 20px;">
+            <div>
+                <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--brass); font-weight: 700;">Ringkasan Transaksi Perdagangan Komoditas</span>
+                <div style="font-family: var(--serif); font-size: 28px; margin-top: 4px; font-weight: 400;">
+                    USD {{ number_format($summary['total_revenue'] ?? 0, 2) }}
+                </div>
+                <p style="font-size: 12px; color: var(--sage); margin-top: 4px;">Akumulasi nilai transaksi tervalidasi & pengiriman aktif</p>
+            </div>
+            <div style="display:flex; gap: 24px;">
+                <div style="background: rgba(255,255,255,0.08); padding: 12px 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12);">
+                    <div style="font-size: 11px; color: var(--sage); text-transform: uppercase;">Pesanan Sukses Selesai</div>
+                    <div style="font-size: 20px; font-weight: 700; margin-top: 2px;">{{ $summary['completed_orders'] ?? 0 }}</div>
+                </div>
+                <div style="background: rgba(255,255,255,0.08); padding: 12px 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12);">
+                    <div style="font-size: 11px; color: var(--brass); text-transform: uppercase;">Menunggu Verifikasi Pembayaran</div>
+                    <div style="font-size: 20px; font-weight: 700; margin-top: 2px;">{{ $summary['pending_payments'] ?? 0 }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
 
 <div class="card">
     <div class="card-header">

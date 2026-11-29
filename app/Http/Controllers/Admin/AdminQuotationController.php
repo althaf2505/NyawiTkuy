@@ -61,7 +61,13 @@ class AdminQuotationController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
+        if (! $quotation->canBeResponded()) {
+            return back()->withErrors(['quotation' => 'This RFQ is no longer open for an offer.']);
+        }
+
         DB::transaction(function () use ($quotation, $validated): void {
+            $quotation = Quotation::query()->with('items.product')->lockForUpdate()->findOrFail($quotation->id);
+            abort_unless($quotation->canBeResponded(), 409, 'This RFQ is no longer open for an offer.');
             // Mark any previous sent offers as superseded
             $quotation->offers()->where('status', 'sent')->update(['status' => 'superseded']);
 
@@ -112,8 +118,15 @@ class AdminQuotationController extends Controller
             ->where('id', $validated['offer_id'])
             ->firstOrFail();
 
+        if ($offer->offered_by !== 'buyer' || $offer->status !== 'sent' || $quotation->order) {
+            return back()->withErrors(['offer' => 'This counter-offer can no longer be processed.']);
+        }
+
         if ($validated['action'] === 'accept') {
             DB::transaction(function () use ($quotation, $offer): void {
+                $quotation = Quotation::query()->lockForUpdate()->findOrFail($quotation->id);
+                $offer = QuotationOffer::query()->with('items.product')->lockForUpdate()->findOrFail($offer->id);
+                abort_if($quotation->order || $offer->status !== 'sent', 409, 'This counter-offer has already been processed.');
                 $offer->update(['status' => 'accepted']);
                 $quotation->update(['status' => 'accepted']);
 

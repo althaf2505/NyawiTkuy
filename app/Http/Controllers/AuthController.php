@@ -34,7 +34,7 @@ class AuthController extends Controller
             ])->onlyInput('email');
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt([...$credentials, 'is_active' => true], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
 
             return back()->withErrors([
@@ -48,7 +48,13 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user();
 
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('buyer.dashboard'));
+        $dashboard = match ($user->role) {
+            'admin' => route('admin.dashboard'),
+            'sales_representative' => route('sales.dashboard'),
+            default => route('buyer.dashboard'),
+        };
+
+        return redirect()->intended($dashboard);
     }
 
     public function createRegister(): View

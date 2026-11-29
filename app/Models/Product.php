@@ -103,6 +103,14 @@ class Product extends Model
     }
 
     /**
+     * Get the documents for this product.
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(ProductDocument::class);
+    }
+
+    /**
      * Accessor for formatted indicative price with currency.
      */
     public function getFormattedPriceAttribute(): string

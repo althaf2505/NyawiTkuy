@@ -7,6 +7,9 @@ use App\Models\Payment;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminPaymentController extends Controller
 {
@@ -43,32 +46,32 @@ class AdminPaymentController extends Controller
             'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:500'],
         ]);
 
-        if ($validated['action'] === 'verify') {
-            $payment->update([
-                'status' => 'verified',
-                'verified_by' => $request->user()->id,
-                'verified_at' => now(),
-            ]);
+        $message = DB::transaction(function () use ($payment, $request, $validated): string {
+            $payment = Payment::query()->with('order')->lockForUpdate()->findOrFail($payment->id);
 
-            // Auto-advance order status to processing
-            if ($payment->order && $payment->order->status === 'awaiting_payment') {
-                $payment->order->update(['status' => 'processing']);
+            if (! in_array($payment->status, ['submitted', 'pending'], true)) {
+                abort(409, 'This payment has already been reviewed.');
             }
 
-            return back()->with('success', 'Payment verified successfully. Order moved to processing.');
-        }
+            if ($validated['action'] === 'verify') {
+                $payment->update(['status' => 'verified', 'verified_by' => $request->user()->id, 'verified_at' => now(), 'rejection_reason' => null]);
+                if ($payment->order && $payment->order->status === 'awaiting_payment') {
+                    $payment->order->update(['status' => 'processing']);
+                }
+                return 'Payment verified successfully. Order moved to processing.';
+            }
 
-        if ($validated['action'] === 'reject') {
-            $payment->update([
-                'status' => 'rejected',
-                'rejection_reason' => $validated['rejection_reason'],
-                'verified_by' => $request->user()->id,
-                'verified_at' => now(),
-            ]);
+            $payment->update(['status' => 'rejected', 'rejection_reason' => $validated['rejection_reason'], 'verified_by' => $request->user()->id, 'verified_at' => now()]);
+            return 'Payment rejected with stated reason.';
+        });
 
-            return back()->with('success', 'Payment rejected with stated reason.');
-        }
+        return back()->with('success', $message);
+    }
 
-        return back();
+    public function downloadProof(Payment $payment): StreamedResponse
+    {
+        abort_unless($payment->proof_file && Storage::disk('private')->exists($payment->proof_file), 404);
+
+        return Storage::disk('private')->download($payment->proof_file, 'payment-proof-'.$payment->payment_number.'.'.pathinfo($payment->proof_file, PATHINFO_EXTENSION));
     }
 }

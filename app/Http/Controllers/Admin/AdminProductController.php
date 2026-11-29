@@ -101,6 +101,8 @@ class AdminProductController extends Controller
 
     public function edit(Product $product): View
     {
+        $product->load('documents');
+
         return view('admin.products.edit', [
             'product' => $product,
         ]);

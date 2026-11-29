@@ -38,7 +38,7 @@ class AdminOrderController extends Controller
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'items.product', 'payments.verifier', 'shipments.updates', 'quotation', 'quotationOffer']);
+        $order->load(['user', 'items.product', 'payments.verifier', 'shipments.updates', 'quotation', 'quotationOffer', 'documents']);
 
         return view('admin.orders.show', [
             'order' => $order,

@@ -66,6 +66,57 @@
             </div>
         </div>
 
+        <!-- Export Documents associated -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Dokumen Ekspor & Perdagangan (Order Documents)</span>
+            </div>
+            <div class="card-body">
+                @forelse($order->documents as $doc)
+                    <div style="padding:12px; border:1px solid var(--line); border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>{{ $doc->title }}</strong>
+                            <div style="font-size:11px; color:var(--muted)">Tipe: {{ $doc->document_type }} · Ukuran: {{ $doc->file_size ? round($doc->file_size / 1024) . ' KB' : '-' }}</div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <a href="{{ route('admin.orders.documents.download', $doc) }}" class="btn btn-secondary btn-sm">Unduh ↓</a>
+                            <form action="{{ route('admin.orders.documents.destroy', $doc) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <p style="color:var(--muted); text-align:center; padding:12px 0;">Belum ada dokumen ekspor yang diunggah.</p>
+                @endforelse
+
+                <form action="{{ route('admin.orders.documents.store', $order) }}" method="POST" enctype="multipart/form-data" style="margin-top:16px; padding-top:16px; border-top:1px solid var(--line);">
+                    @csrf
+                    <div class="form-group">
+                        <label class="form-label">Judul Dokumen</label>
+                        <input type="text" name="title" class="form-input" placeholder="cth. Bill of Lading BL-1092" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Jenis Dokumen Ekspor</label>
+                        <select name="document_type" class="form-select" required>
+                            <option value="Bill of Lading (B/L)">Bill of Lading (B/L)</option>
+                            <option value="Commercial Invoice">Commercial Invoice</option>
+                            <option value="Packing List">Packing List</option>
+                            <option value="Certificate of Origin (COO)">Certificate of Origin (COO)</option>
+                            <option value="Certificate of Analysis (COA)">Certificate of Analysis (COA)</option>
+                            <option value="Phytosanitary Certificate">Phytosanitary Certificate</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Pilih File Dokumen (PDF, Image, Max 10MB)</label>
+                        <input type="file" name="file" class="form-input" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm" style="width:100%">+ Unggah Dokumen Ekspor</button>
+                </form>
+            </div>
+        </div>
+
         <!-- Payments associated -->
         <div class="card">
             <div class="card-header">

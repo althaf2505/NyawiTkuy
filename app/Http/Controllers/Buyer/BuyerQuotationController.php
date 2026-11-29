@@ -26,8 +26,10 @@ class BuyerQuotationController extends Controller
             ->with(['items.product', 'latestOffer'])
             ->when($status, fn ($query) => $query->where('status', $status))
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where('quotation_number', 'like', "%{$search}%")
-                    ->orWhere('destination_country', 'like', "%{$search}%");
+                $query->where(function ($query) use ($search): void {
+                    $query->where('quotation_number', 'like', "%{$search}%")
+                        ->orWhere('destination_country', 'like', "%{$search}%");
+                });
             })
             ->latest()
             ->paginate(10)
@@ -62,7 +64,7 @@ class BuyerQuotationController extends Controller
             'notes' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $product = Product::query()->findOrFail($validated['product_id']);
+        $product = Product::query()->active()->findOrFail($validated['product_id']);
 
         if ($validated['quantity'] < $product->moq) {
             return back()
@@ -132,6 +134,13 @@ class BuyerQuotationController extends Controller
 
         if ($validated['action'] === 'accept') {
             DB::transaction(function () use ($quotation, $offer, $request): void {
+                $quotation = Quotation::query()->lockForUpdate()->findOrFail($quotation->id);
+                $offer = QuotationOffer::query()->with('items.product')->lockForUpdate()->findOrFail($offer->id);
+
+                if ($quotation->order || $offer->status !== 'sent') {
+                    abort(409, 'This offer has already been processed.');
+                }
+
                 $offer->update(['status' => 'accepted']);
                 $quotation->update(['status' => 'accepted']);
 

@@ -67,6 +67,32 @@
         </div>
 
         <!-- Shipments Info if available -->
+        <!-- Trade and Shipping Documents -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Dokumen Ekspor & Pengapalan (Order Documents)</span>
+            </div>
+            <div class="card-body">
+                @if($order->documents && $order->documents->isNotEmpty())
+                    @foreach($order->documents as $doc)
+                        <div style="padding:12px; border:1px solid var(--line); border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <strong>{{ $doc->title }}</strong>
+                                <div style="font-size:11px; color:var(--muted)">Jenis: {{ $doc->document_type }} · Ukuran: {{ $doc->file_size ? round($doc->file_size / 1024) . ' KB' : '-' }}</div>
+                            </div>
+                            <a href="{{ route('buyer.orders.documents.download', $doc) }}" class="btn btn-secondary btn-sm">
+                                Unduh Dokumen ↓
+                            </a>
+                        </div>
+                    @endforeach
+                @else
+                    <p style="color:var(--muted); font-size:13px; text-align:center; padding:12px 0;">
+                        Dokumen ekspor resmi (Bill of Lading, Invoice, Packing List, COA) akan diterbitkan dan diunggah oleh eksportir setelah kargo dimuat.
+                    </p>
+                @endif
+            </div>
+        </div>
+
         @if($order->shipments->isNotEmpty())
             <div class="card">
                 <div class="card-header">
@@ -116,7 +142,7 @@
                         <div style="color:var(--muted); font-size:12px">Metode: {{ $payment->method }} · No. Ref: {{ $payment->reference }}</div>
                         @if($payment->proof_file)
                             <div style="margin-top:6px">
-                                <a href="{{ asset('storage/' . $payment->proof_file) }}" target="_blank" class="btn btn-secondary btn-sm" style="font-size:11px">
+                                <a href="{{ route('buyer.payments.proof', $payment) }}" class="btn btn-secondary btn-sm" style="font-size:11px">
                                     Buka Bukti Transfer / L/C ↗
                                 </a>
                             </div>

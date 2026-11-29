@@ -106,7 +106,7 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <a href="{{ route('home') }}" class="brand-link">Palm<span>Trade</span></a>
-                <span class="brand-pill">{{ auth()->user()->role === 'admin' ? 'Eksportir' : 'Buyer' }}</span>
+                <span class="brand-pill">{{ auth()->user()->isAdmin() ? 'Eksportir' : (auth()->user()->isSalesRepresentative() ? 'Sales' : 'Buyer') }}</span>
             </div>
             
             <nav class="sidebar-nav">
@@ -117,16 +117,28 @@
                     <a href="{{ route('buyer.orders.index') }}" class="nav-item {{ request()->routeIs('buyer.orders.*') ? 'active' : '' }}">Pesanan Saya (Orders)</a>
                     <a href="{{ route('buyer.shipments.index') }}" class="nav-item {{ request()->routeIs('buyer.shipments.*') ? 'active' : '' }}">Lacak Pengiriman Kapal</a>
                     <a href="{{ route('buyer.profile') }}" class="nav-item {{ request()->routeIs('buyer.profile') ? 'active' : '' }}">Profil Perusahaan</a>
-                @else
+                @elseif(auth()->user()->isAdmin())
                     <span class="nav-section-title">Workspace Eksportir</span>
                     <a href="{{ route('admin.dashboard') }}" class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Dashboard Utama</a>
                     <a href="{{ route('admin.products.index') }}" class="nav-item {{ request()->routeIs('admin.products.*') ? 'active' : '' }}">Katalog Produk</a>
+                    <a href="{{ route('admin.categories.index') }}" class="nav-item {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">Kategori Produk</a>
                     <a href="{{ route('admin.quotations.index') }}" class="nav-item {{ request()->routeIs('admin.quotations.*') ? 'active' : '' }}">Permintaan RFQ Masuk</a>
                     <a href="{{ route('admin.orders.index') }}" class="nav-item {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}">Manajemen Pesanan</a>
                     <a href="{{ route('admin.payments.index') }}" class="nav-item {{ request()->routeIs('admin.payments.*') ? 'active' : '' }}">Verifikasi Pembayaran</a>
                     <a href="{{ route('admin.shipments.index') }}" class="nav-item {{ request()->routeIs('admin.shipments.*') ? 'active' : '' }}">Logistik & Pelayaran</a>
                     <a href="{{ route('admin.buyers.index') }}" class="nav-item {{ request()->routeIs('admin.buyers.*') ? 'active' : '' }}">Daftar Buyer</a>
+                    <a href="{{ route('admin.sales-representatives.index') }}" class="nav-item {{ request()->routeIs('admin.sales-representatives.*') ? 'active' : '' }}">Sales Representative</a>
                     <a href="{{ route('admin.reports.index') }}" class="nav-item {{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">Laporan & Analitik</a>
+                    <a href="{{ route('admin.profile') }}" class="nav-item {{ request()->routeIs('admin.profile') ? 'active' : '' }}">Profil Eksportir</a>
+                @else
+                    <span class="nav-section-title">Koordinasi Penjualan</span>
+                    <a href="{{ route('sales.dashboard') }}" class="nav-item {{ request()->routeIs('sales.dashboard') ? 'active' : '' }}">Dashboard Utama</a>
+                    <a href="{{ route('sales.monitoring', 'rfqs') }}" class="nav-item {{ request()->is('sales/monitoring/rfqs*') ? 'active' : '' }}">Monitoring RFQ</a>
+                    <a href="{{ route('sales.monitoring', 'negotiations') }}" class="nav-item {{ request()->is('sales/monitoring/negotiations*') ? 'active' : '' }}">Monitoring Negosiasi</a>
+                    <a href="{{ route('sales.monitoring', 'orders') }}" class="nav-item {{ request()->is('sales/monitoring/orders*') ? 'active' : '' }}">Monitoring Order</a>
+                    <a href="{{ route('sales.monitoring', 'shipments') }}" class="nav-item {{ request()->is('sales/monitoring/shipments*') ? 'active' : '' }}">Monitoring Pengiriman</a>
+                    <a href="{{ route('sales.monitoring', 'follow-ups') }}" class="nav-item {{ request()->is('sales/monitoring/follow-ups*') ? 'active' : '' }}">Aktivitas Follow-up</a>
+                    <a href="{{ route('sales.profile') }}" class="nav-item {{ request()->routeIs('sales.profile') ? 'active' : '' }}">Profil Saya</a>
                 @endif
                 <div style="margin-top:auto"></div>
                 <a href="{{ route('products.index') }}" class="nav-item" target="_blank">Lihat Web Publik ↗</a>

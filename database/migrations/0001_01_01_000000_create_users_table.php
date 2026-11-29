@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->enum('role', ['buyer', 'admin'])->default('buyer')->index();
+            $table->enum('role', ['buyer', 'admin', 'sales_representative'])->default('buyer')->index();
             $table->string('company_name')->nullable();
             $table->string('country')->nullable()->index();
             $table->string('phone')->nullable();

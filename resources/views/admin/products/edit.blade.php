@@ -119,4 +119,71 @@
         </form>
     </div>
 </div>
+
+<!-- Product Documents Section -->
+<div class="card" style="max-width: 860px; margin-top: 24px;">
+    <div class="card-header">
+        <span class="card-title">Dokumen Pendukung Produk (COA, Sertifikasi RSPO, MSDS)</span>
+    </div>
+    <div class="card-body">
+        @if($product->documents && $product->documents->isNotEmpty())
+            <div style="margin-bottom: 20px;">
+                @foreach($product->documents as $doc)
+                    <div style="padding:12px; border:1px solid var(--line); border-radius:6px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                        <div>
+                            <strong>{{ $doc->title }}</strong>
+                            <div style="font-size:11px; color:var(--muted)">
+                                Jenis: {{ $doc->document_type }} · Ukuran: {{ $doc->file_size ? round($doc->file_size / 1024) . ' KB' : '-' }} ·
+                                Status: <span class="badge {{ $doc->is_public ? 'badge-accepted' : 'badge-under_review' }}">{{ $doc->is_public ? 'Publik' : 'Internal' }}</span>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <form action="{{ route('admin.products.documents.destroy', $doc) }}" method="POST" onsubmit="return confirm('Hapus dokumen ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @else
+            <p style="color:var(--muted); font-size:13px; margin-bottom:16px;">Belum ada dokumen sertifikasi atau mutu yang dilampirkan pada produk ini.</p>
+        @endif
+
+        <form action="{{ route('admin.products.documents.store', $product) }}" method="POST" enctype="multipart/form-data" style="padding-top:16px; border-top:1px solid var(--line);">
+            @csrf
+            <h3 style="font-size:13px; font-weight:700; color:var(--forest); margin-bottom:12px;">+ Lampirkan Dokumen Baru</h3>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">Judul Dokumen *</label>
+                    <input type="text" name="title" class="form-input" placeholder="cth. Certificate of Analysis (COA) 2026" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Jenis Dokumen *</label>
+                    <select name="document_type" class="form-select" required>
+                        <option value="Certificate of Analysis (COA)">Certificate of Analysis (COA)</option>
+                        <option value="RSPO Certification">RSPO Certification</option>
+                        <option value="Halal Certification">Halal Certification</option>
+                        <option value="MSDS">Material Safety Data Sheet (MSDS)</option>
+                        <option value="Product Specification Sheet">Product Specification Sheet</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="form-label">File Dokumen (PDF, Image, Max 10MB) *</label>
+                    <input type="file" name="file" class="form-input" required>
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; margin-top:24px;">
+                    <label style="display:flex; align-items:center; gap:8px; font-weight:600; cursor:pointer; font-size:13px;">
+                        <input type="checkbox" name="is_public" value="1" checked>
+                        <span>Tampilkan di halaman katalog publik</span>
+                    </label>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-secondary btn-sm">+ Simpan Dokumen Produk</button>
+        </form>
+    </div>
+</div>
 @endsection

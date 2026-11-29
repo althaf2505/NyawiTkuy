@@ -110,6 +110,14 @@ class Order extends Model
     }
 
     /**
+     * Get trade/export documents associated with this order.
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(OrderDocument::class);
+    }
+
+    /**
      * Get the latest shipment tracking record.
      */
     public function latestShipment(): HasOne

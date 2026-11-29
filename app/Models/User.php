@@ -20,6 +20,7 @@ use Illuminate\Notifications\Notifiable;
     'country',
     'phone',
     'business_address',
+    'is_active',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -41,6 +42,7 @@ class User extends Authenticatable
         'country',
         'phone',
         'business_address',
+        'is_active',
     ];
 
     /**
@@ -53,6 +55,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
     }
 
@@ -86,5 +89,11 @@ class User extends Authenticatable
     public function isBuyer(): bool
     {
         return $this->role === 'buyer';
+    }
+
+    /** Determine whether the user is a sales representative. */
+    public function isSalesRepresentative(): bool
+    {
+        return $this->role === 'sales_representative';
     }
 }
