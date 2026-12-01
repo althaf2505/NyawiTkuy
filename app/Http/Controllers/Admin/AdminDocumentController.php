@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
-use App\Models\OrderDocument;
-use App\Models\Product;
-use App\Models\ProductDocument;
+use App\Models\Document;
+use App\Services\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -15,94 +13,66 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminDocumentController extends Controller
 {
-    /**
-     * Store a trade or compliance document for a product.
-     */
-    public function storeProductDocument(Request $request, Product $product): RedirectResponse
+    public function index(Request $request): View
+    {
+        $status = $request->query('status');
+        $scope = $request->query('scope');
+
+        $documents = Document::query()
+            ->with(['business', 'product.exporter', 'uploader', 'verifier'])
+            ->when($status, fn ($q) => $q->where('verification_status', $status))
+            ->when($scope === 'business', fn ($q) => $q->whereNotNull('business_id'))
+            ->when($scope === 'product', fn ($q) => $q->whereNotNull('product_id'))
+            ->latest()
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('admin.documents.index', compact('documents', 'status', 'scope'));
+    }
+
+    public function verify(Request $request, Document $document): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'document_type' => ['required', 'string', 'max:100'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'], // 10MB
-            'is_public' => ['nullable', 'boolean'],
+            'action' => ['required', 'in:approve,reject'],
+            'is_public' => ['sometimes', 'boolean'],
+            'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:1000'],
         ]);
 
-        $file = $request->file('file');
-        $path = $file->store('product-documents', 'public');
+        if ($validated['action'] === 'approve') {
+            $document->update([
+                'verification_status' => 'approved',
+                'is_public' => $request->boolean('is_public', $document->is_public),
+                'rejection_reason' => null,
+                'verified_by' => $request->user()->id,
+                'verified_at' => now(),
+            ]);
 
-        $product->documents()->create([
-            'title' => $validated['title'],
-            'document_type' => $validated['document_type'],
-            'file_path' => $path,
-            'file_size' => $file->getSize(),
-            'is_public' => $request->boolean('is_public', true),
-        ]);
+            ActivityLogger::log('admin.document_approved', "Admin approved document '{$document->title}'.", $document);
 
-        return back()->with('success', 'Dokumen produk berhasil diunggah.');
-    }
-
-    /**
-     * Delete a product document.
-     */
-    public function destroyProductDocument(ProductDocument $document): RedirectResponse
-    {
-        if (Storage::disk('public')->exists($document->file_path)) {
-            Storage::disk('public')->delete($document->file_path);
+            return back()->with('success', "Dokumen '{$document->title}' telah disetujui.");
         }
 
-        $document->delete();
-
-        return back()->with('success', 'Dokumen produk berhasil dihapus.');
-    }
-
-    /**
-     * Store an export or shipping document for an order.
-     */
-    public function storeOrderDocument(Request $request, Order $order): RedirectResponse
-    {
-        $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'document_type' => ['required', 'string', 'max:100'],
-            'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:10240'], // 10MB
+        $document->update([
+            'verification_status' => 'rejected',
+            'is_public' => false,
+            'rejection_reason' => $validated['rejection_reason'],
+            'verified_by' => $request->user()->id,
+            'verified_at' => now(),
         ]);
 
-        $file = $request->file('file');
-        $path = $file->store('order-documents', 'private');
+        ActivityLogger::log('admin.document_rejected', "Admin rejected document '{$document->title}'.", $document, ['reason' => $validated['rejection_reason']]);
 
-        $order->documents()->create([
-            'title' => $validated['title'],
-            'document_type' => $validated['document_type'],
-            'file_path' => $path,
-            'file_size' => $file->getSize(),
-        ]);
-
-        return back()->with('success', 'Dokumen ekspor pesanan berhasil diunggah.');
+        return back()->with('success', "Dokumen '{$document->title}' ditolak.");
     }
 
-    /**
-     * Delete an order document.
-     */
-    public function destroyOrderDocument(OrderDocument $document): RedirectResponse
+    public function download(Document $document): StreamedResponse
     {
-        if (Storage::disk('private')->exists($document->file_path)) {
-            Storage::disk('private')->delete($document->file_path);
-        }
+        $disk = Storage::disk('private')->exists($document->file_path) ? 'private' : 'public';
+        abort_unless(Storage::disk($disk)->exists($document->file_path), 404);
 
-        $document->delete();
-
-        return back()->with('success', 'Dokumen pesanan berhasil dihapus.');
-    }
-
-    /**
-     * Download order document for admin.
-     */
-    public function downloadOrderDocument(OrderDocument $document): StreamedResponse
-    {
-        abort_unless(Storage::disk('private')->exists($document->file_path), 404);
-
-        return Storage::disk('private')->download(
+        return Storage::disk($disk)->download(
             $document->file_path,
-            $document->title . '.' . pathinfo($document->file_path, PATHINFO_EXTENSION)
+            $document->title.'.'.pathinfo($document->file_path, PATHINFO_EXTENSION)
         );
     }
 }

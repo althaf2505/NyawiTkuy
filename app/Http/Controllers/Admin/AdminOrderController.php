@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderDocument;
 use Illuminate\Contracts\View\View;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class AdminOrderController extends Controller
 {
@@ -16,43 +18,37 @@ class AdminOrderController extends Controller
         $search = trim((string) $request->query('q'));
 
         $orders = Order::query()
-            ->with(['user', 'items', 'payments', 'shipments'])
+            ->with(['buyer', 'exporter', 'product', 'payments', 'latestTracking'])
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($search !== '', function ($query) use ($search): void {
-                $query->where('order_number', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($q) use ($search): void {
-                        $q->where('name', 'like', "%{$search}%")
-                            ->orWhere('company_name', 'like', "%{$search}%");
-                    });
+                $query->where(function ($q) use ($search): void {
+                    $q->where('order_number', 'ilike', "%{$search}%")
+                        ->orWhere('invoice_number', 'ilike', "%{$search}%")
+                        ->orWhereHas('buyer', fn ($bq) => $bq->where('company_name', 'ilike', "%{$search}%"))
+                        ->orWhereHas('exporter', fn ($eq) => $eq->where('business_name', 'ilike', "%{$search}%"));
+                });
             })
             ->latest()
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
-        return view('admin.orders.index', [
-            'orders' => $orders,
-            'status' => $status,
-            'search' => $search,
-        ]);
+        return view('admin.orders.index', compact('orders', 'status', 'search'));
     }
 
     public function show(Order $order): View
     {
-        $order->load(['user', 'items.product', 'payments.verifier', 'shipments.updates', 'quotation', 'quotationOffer', 'documents']);
+        $order->load(['buyer', 'exporter', 'product', 'inquiry.negotiations', 'payments.verifier', 'payments.bankAccount', 'documents', 'trackings.updater']);
 
-        return view('admin.orders.show', [
-            'order' => $order,
-        ]);
+        return view('admin.orders.show', compact('order'));
     }
 
-    public function updateStatus(Request $request, Order $order): RedirectResponse
+    public function downloadDocument(OrderDocument $document): StreamedResponse
     {
-        $validated = $request->validate([
-            'status' => ['required', 'in:awaiting_payment,processing,shipped,completed,cancelled'],
-        ]);
+        abort_unless(Storage::disk('private')->exists($document->file_path), 404);
 
-        $order->update(['status' => $validated['status']]);
-
-        return back()->with('success', "Order status updated to " . str_replace('_', ' ', $validated['status']) . ".");
+        return Storage::disk('private')->download(
+            $document->file_path,
+            $document->title.'.'.pathinfo($document->file_path, PATHINFO_EXTENSION)
+        );
     }
 }
