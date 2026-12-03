@@ -92,7 +92,11 @@ class BuyerInquiryController extends Controller
 
         if ((float) $validated['quantity'] < (float) $product->moq) {
             return back()
+<<<<<<< HEAD
                 ->withErrors(['quantity' => "Minimum order quantity (MOQ) untuk {$product->name} adalah {$product->moq} {$product->price_unit}."])
+=======
+                ->withErrors(['quantity' => __('rfq.moq_error', ['product' => $product->name, 'moq' => pt_number($product->moq), 'unit' => $product->price_unit])])
+>>>>>>> e97a005 (update penampilan)
                 ->withInput();
         }
 
@@ -115,7 +119,11 @@ class BuyerInquiryController extends Controller
         );
 
         return redirect()->route('buyer.inquiries.show', $inquiry)
+<<<<<<< HEAD
             ->with('success', "Inquiry {$inquiry->inquiry_number} berhasil dikirim langsung kepada {$product->exporter->business_name}.");
+=======
+            ->with('success', __('rfq.sent_flash', ['number' => $inquiry->inquiry_number, 'exporter' => $product->exporter->business_name]));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function show(Inquiry $inquiry): View
@@ -148,20 +156,32 @@ class BuyerInquiryController extends Controller
             ->firstOrFail();
 
         if ($negotiation->sender_role !== 'exporter' || $negotiation->status !== 'sent' || $inquiry->order()->exists()) {
+<<<<<<< HEAD
             return back()->withErrors(['negotiation' => 'Quotation ini tidak dapat direspons lagi.']);
+=======
+            return back()->withErrors(['negotiation' => __('rfq.cannot_respond')]);
+>>>>>>> e97a005 (update penampilan)
         }
 
         if ($negotiation->isExpired()) {
             $negotiation->update(['status' => 'expired']);
 
+<<<<<<< HEAD
             return back()->withErrors(['negotiation' => 'Masa berlaku quotation ini telah berakhir.']);
+=======
+            return back()->withErrors(['negotiation' => __('rfq.expired_error')]);
+>>>>>>> e97a005 (update penampilan)
         }
 
         if ($validated['action'] === 'accept') {
             $order = $orderService->acceptNegotiationAndCreateOrder($inquiry, $negotiation, $request->user()->id);
 
             return redirect()->route('buyer.orders.show', $order)
+<<<<<<< HEAD
                 ->with('success', "Quotation disetujui! Order {$order->order_number} & Invoice {$order->invoice_number} telah dibuat.");
+=======
+                ->with('success', __('rfq.order_created_flash', ['order' => $order->order_number, 'invoice' => $order->invoice_number]));
+>>>>>>> e97a005 (update penampilan)
         }
 
         if ($validated['action'] === 'reject') {
@@ -170,7 +190,11 @@ class BuyerInquiryController extends Controller
 
             ActivityLogger::log('negotiation.rejected_by_buyer', "Buyer rejected quotation v{$negotiation->version} for Inquiry {$inquiry->inquiry_number}.", $negotiation);
 
+<<<<<<< HEAD
             return back()->with('success', 'Quotation telah ditolak.');
+=======
+            return back()->with('success', __('rfq.quotation_rejected'));
+>>>>>>> e97a005 (update penampilan)
         }
 
         DB::transaction(function () use ($inquiry, $negotiation, $validated, $request): void {
@@ -201,6 +225,10 @@ class BuyerInquiryController extends Controller
             ActivityLogger::log('negotiation.countered', "Buyer submitted counter-offer v{$counter->version} on Inquiry {$inquiry->inquiry_number}.", $counter);
         });
 
+<<<<<<< HEAD
         return back()->with('success', 'Penawaran negosiasi (counter-offer) berhasil dikirim ke Eksportir.');
+=======
+        return back()->with('success', __('rfq.counter_sent'));
+>>>>>>> e97a005 (update penampilan)
     }
 }

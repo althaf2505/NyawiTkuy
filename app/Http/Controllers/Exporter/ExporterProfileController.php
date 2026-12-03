@@ -18,7 +18,11 @@ class ExporterProfileController extends Controller
         $user = $request->user();
         $business = $user->business()->with('verifier')->firstOrFail();
 
+<<<<<<< HEAD
         return view('exporter.profile', compact('user', 'business'));
+=======
+        return view('exporter.settings', compact('user', 'business'));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function update(Request $request): RedirectResponse
@@ -72,7 +76,11 @@ class ExporterProfileController extends Controller
 
         ActivityLogger::log('exporter.profile_updated', "Exporter {$business->business_name} updated company profile.", $business);
 
+<<<<<<< HEAD
         return back()->with('success', 'Profil perusahaan berhasil diperbarui.');
+=======
+        return back()->with('success', __('exporter.profile_updated'));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function resubmitVerification(Request $request): RedirectResponse
@@ -81,7 +89,11 @@ class ExporterProfileController extends Controller
         $business = $user->business()->firstOrFail();
 
         if ($business->verification_status !== 'rejected') {
+<<<<<<< HEAD
             return back()->withErrors(['verification' => 'Pengajuan ulang hanya tersedia jika status perusahaan ditolak.']);
+=======
+            return back()->withErrors(['verification' => __('exporter.resubmit_only_rejected')]);
+>>>>>>> e97a005 (update penampilan)
         }
 
         $business->update([
@@ -93,7 +105,11 @@ class ExporterProfileController extends Controller
 
         ActivityLogger::log('exporter.resubmitted', "Exporter {$business->business_name} resubmitted profile and documents for verification.", $business);
 
+<<<<<<< HEAD
         return back()->with('success', 'Profil & dokumen perusahaan telah dikirim ulang untuk verifikasi Admin.');
+=======
+        return back()->with('success', __('exporter.resubmitted'));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -107,6 +123,10 @@ class ExporterProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
+<<<<<<< HEAD
         return back()->with('success', 'Kata sandi berhasil diperbarui.');
+=======
+        return back()->with('success', __('buyer.password_updated'));
+>>>>>>> e97a005 (update penampilan)
     }
 }

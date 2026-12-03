@@ -19,9 +19,15 @@ use App\Http\Controllers\Exporter\ExporterInquiryController;
 use App\Http\Controllers\Exporter\ExporterOrderController;
 use App\Http\Controllers\Exporter\ExporterProductController;
 use App\Http\Controllers\Exporter\ExporterProfileController;
+<<<<<<< HEAD
+=======
+use App\Http\Controllers\LocaleController;
+>>>>>>> e97a005 (update penampilan)
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
+
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 /*
 |--------------------------------------------------------------------------
@@ -71,9 +77,16 @@ Route::middleware('auth')->group(function (): void {
 */
 Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->as('buyer.')->group(function (): void {
     Route::get('/dashboard', [WorkspaceController::class, 'buyerDashboard'])->name('dashboard');
+<<<<<<< HEAD
     Route::get('/profile', [BuyerProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [BuyerProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [BuyerProfileController::class, 'updatePassword'])->name('profile.password');
+=======
+    Route::get('/settings', [BuyerProfileController::class, 'show'])->name('settings');
+    Route::put('/settings/profile', [BuyerProfileController::class, 'update'])->name('profile.update');
+    Route::put('/settings/password', [BuyerProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::redirect('/profile', '/buyer/settings')->name('profile');
+>>>>>>> e97a005 (update penampilan)
 
     Route::middleware('verified')->group(function (): void {
         Route::get('/inquiries', [BuyerInquiryController::class, 'index'])->name('inquiries.index');
@@ -103,10 +116,18 @@ Route::middleware(['auth', 'role:buyer'])->prefix('buyer')->as('buyer.')->group(
 Route::middleware(['auth', 'role:exporter'])->prefix('exporter')->as('exporter.')->group(function (): void {
     Route::get('/dashboard', [WorkspaceController::class, 'exporterDashboard'])->name('dashboard');
 
+<<<<<<< HEAD
     Route::get('/profile', [ExporterProfileController::class, 'show'])->name('profile');
     Route::put('/profile', [ExporterProfileController::class, 'update'])->name('profile.update');
     Route::post('/profile/resubmit', [ExporterProfileController::class, 'resubmitVerification'])->name('profile.resubmit');
     Route::put('/profile/password', [ExporterProfileController::class, 'updatePassword'])->name('profile.password');
+=======
+    Route::get('/settings', [ExporterProfileController::class, 'show'])->name('settings');
+    Route::put('/settings/profile', [ExporterProfileController::class, 'update'])->name('profile.update');
+    Route::post('/settings/resubmit', [ExporterProfileController::class, 'resubmitVerification'])->name('profile.resubmit');
+    Route::put('/settings/password', [ExporterProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::redirect('/profile', '/exporter/settings')->name('profile');
+>>>>>>> e97a005 (update penampilan)
 
     Route::get('/documents', [ExporterDocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents', [ExporterDocumentController::class, 'store'])->name('documents.store');

@@ -42,7 +42,11 @@ class PaymentVerificationService
                     $adminUserId,
                 );
 
+<<<<<<< HEAD
                 return "Payment {$lockedPayment->payment_number} verified. Order {$lockedOrder->order_number} is now in processing.";
+=======
+                return __('payment.verified_flash', ['payment' => $lockedPayment->payment_number, 'order' => $lockedOrder->order_number]);
+>>>>>>> e97a005 (update penampilan)
             }
 
             $lockedPayment->update([
@@ -64,7 +68,11 @@ class PaymentVerificationService
                 $adminUserId,
             );
 
+<<<<<<< HEAD
             return "Payment {$lockedPayment->payment_number} rejected. Buyer can re-upload new payment proof.";
+=======
+            return __('payment.rejected_flash', ['payment' => $lockedPayment->payment_number]);
+>>>>>>> e97a005 (update penampilan)
         });
     }
 }

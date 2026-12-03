@@ -20,13 +20,23 @@ class PublicController extends Controller
     {
         $featuredProducts = Product::query()
             ->catalogVisible()
+<<<<<<< HEAD
             ->with(['exporter', 'category'])
             ->latest()
             ->take(6)
+=======
+            ->with([
+                'exporter.documents' => fn ($q) => $q->where('verification_status', 'approved'),
+                'category',
+            ])
+            ->latest()
+            ->take(8)
+>>>>>>> e97a005 (update penampilan)
             ->get();
 
         $featuredExporters = Business::query()
             ->approved()
+<<<<<<< HEAD
             ->withCount(['products' => fn ($q) => $q->catalogVisible()])
             ->latest()
             ->take(4)
@@ -34,12 +44,191 @@ class PublicController extends Controller
 
         $stats = [
             'exporters' => Business::query()->approved()->count(),
+=======
+            ->whereHas('products', fn ($q) => $q->catalogVisible())
+            ->withCount(['products' => fn ($q) => $q->catalogVisible()])
+            ->with([
+                'documents' => fn ($q) => $q->where('verification_status', 'approved'),
+            ])
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $stats = [
+            'exporters' => Business::query()->approved()->whereHas('products', fn ($q) => $q->catalogVisible())->count(),
+>>>>>>> e97a005 (update penampilan)
             'products' => Product::query()->catalogVisible()->count(),
             'categories' => Category::query()->active()->count(),
             'orders' => Order::query()->count(),
         ];
 
+<<<<<<< HEAD
         return view('public.home', compact('featuredProducts', 'featuredExporters', 'stats'));
+=======
+        $resolvePort = static function (?Business $business): string {
+            if (! $business) {
+                return 'Belawan, ID';
+            }
+            $haystack = strtolower(($business->address ?? '').' '.($business->description ?? ''));
+            foreach ([
+                'belawan' => 'Belawan, ID',
+                'panjang' => 'Panjang, ID',
+                'tanjung priok' => 'Tanjung Priok, ID',
+                'dumai' => 'Dumai, ID',
+                'balikpapan' => 'Balikpapan, ID',
+                'palembang' => 'Palembang, ID',
+                'tarjun' => 'Tarjun, ID',
+                'kuala tanjung' => 'Kuala Tanjung, ID',
+            ] as $needle => $label) {
+                if (str_contains($haystack, $needle)) {
+                    return $label;
+                }
+            }
+
+            return $business->country === 'Indonesia' ? 'Belawan / Dumai, ID' : ($business->country ?? 'Indonesia');
+        };
+
+        $resolveHsCode = static function (Product $product): string {
+            $name = strtolower($product->name.' '.($product->category?->name ?? ''));
+            if (str_contains($name, 'olein')) {
+                return '1511.90.36';
+            }
+            if (str_contains($name, 'rbd') || str_contains($name, 'refined')) {
+                return '1511.90.40';
+            }
+            if (str_contains($name, 'cpko') || str_contains($name, 'kernel oil')) {
+                return '1513.21.10';
+            }
+            if (str_contains($name, 'kernel') || str_contains($name, 'pk')) {
+                return '1207.10.10';
+            }
+
+            return '1511.10.00';
+        };
+
+        $resolveMonogram = static function (string $name): string {
+            $words = preg_split('/\s+/', trim($name)) ?: [];
+            $ignored = ['pt', 'cv', 'ud', 'pd', 'tbk', 'tbk.', 'ltd', 'pte', 'inc', 'corp', 'co', 'company'];
+            $core = array_values(array_filter($words, fn (string $w) => ! in_array(strtolower(rtrim($w, '.,')), $ignored, true)));
+            $source = count($core) >= 1 ? $core : $words;
+
+            if (count($source) >= 2) {
+                return strtoupper(substr($source[0], 0, 1).substr($source[1], 0, 1));
+            }
+
+            return strtoupper(substr($source[0] ?? 'EX', 0, 2));
+        };
+
+        $resolveVerifiedDocs = static function (?Business $business): array {
+            if (! $business) {
+                return ['NIB', 'SIUP'];
+            }
+            $docs = $business->documents
+                ->pluck('document_type')
+                ->filter()
+                ->map(fn ($type) => strtoupper((string) $type))
+                ->unique()
+                ->values()
+                ->all();
+
+            if ($business->legal_number && ! in_array('NIB', $docs, true)) {
+                array_unshift($docs, 'NIB');
+            }
+            if (! in_array('SIUP', $docs, true)) {
+                $docs[] = 'SIUP';
+            }
+            $desc = strtolower((string) $business->description);
+            if (str_contains($desc, 'rspo') && ! in_array('RSPO', $docs, true)) {
+                $docs[] = 'RSPO';
+            }
+            if (str_contains($desc, 'halal') && ! in_array('HALAL', $docs, true)) {
+                $docs[] = 'HALAL';
+            }
+            if ((str_contains($desc, 'sgs') || str_contains($desc, 'sucofindo')) && ! in_array('COA / SGS', $docs, true)) {
+                $docs[] = 'COA / SGS';
+            }
+
+            return array_slice($docs, 0, 4);
+        };
+
+        $usedImages = [];
+        $distinctImagePool = [
+            'images/products/crude-palm-oil.jpg',
+            'images/products/sumatra-cpo-bulk.jpg',
+            'images/products/refined-palm-oil.jpg',
+            'images/products/rbd-palm-olein-cp8.jpg',
+            'images/products/palm-kernel.jpg',
+            'images/products/crushed-palm-kernel.jpg',
+        ];
+
+        $catalogRows = $featuredProducts->map(function (Product $product) use ($resolvePort, $resolveHsCode, $resolveVerifiedDocs, &$usedImages, $distinctImagePool): array {
+            $specs = collect($product->specifications ?? [])
+                ->map(fn ($val, $key) => $key.': '.(is_array($val) ? implode(', ', $val) : $val))
+                ->take(3)
+                ->values()
+                ->all();
+
+            $docs = $resolveVerifiedDocs($product->exporter);
+            $imageUrl = $product->image_url;
+            if (in_array($imageUrl, $usedImages, true)) {
+                foreach ($distinctImagePool as $candidate) {
+                    $candidateUrl = asset($candidate);
+                    if (! in_array($candidateUrl, $usedImages, true)) {
+                        $imageUrl = $candidateUrl;
+                        break;
+                    }
+                }
+            }
+            $usedImages[] = $imageUrl;
+
+            $docsLabel = implode(', ', $docs);
+
+            return [
+                'product' => $product,
+                'image_url' => $imageUrl,
+                'hs_code' => $resolveHsCode($product),
+                'port' => $resolvePort($product->exporter),
+                'specs_list' => $specs,
+                'verified_docs' => $docs,
+                'tooltip' => __('common.docs_checked', ['docs' => $docsLabel]),
+                'updated_at' => $product->updated_at ?? now(),
+            ];
+        });
+
+        $exporterRows = $featuredExporters->map(function (Business $exporter) use ($resolvePort, $resolveMonogram, $resolveVerifiedDocs): array {
+            $docs = $resolveVerifiedDocs($exporter);
+
+            return [
+                'exporter' => $exporter,
+                'monogram' => $resolveMonogram($exporter->business_name),
+                'port' => $resolvePort($exporter),
+                'verified_docs' => $docs,
+                'tooltip' => __('common.docs_checked', ['docs' => implode(', ', $docs)]),
+            ];
+        });
+
+        $priceBoardRows = $catalogRows->take(5)->map(fn (array $row): array => [
+            'name' => $row['product']->name,
+            'sku' => $row['product']->sku,
+            'hs_code' => $row['hs_code'],
+            'port' => $row['port'],
+            'price' => (float) $row['product']->price,
+            'currency' => $row['product']->currency,
+            'unit' => $row['product']->price_unit,
+            'moq' => (float) $row['product']->moq,
+            'updated_at' => $row['updated_at'],
+            'url' => route('products.show', $row['product']),
+        ])->values();
+
+        return view('public.home', compact(
+            'featuredProducts',
+            'featuredExporters',
+            'stats',
+            'catalogRows',
+            'exporterRows',
+            'priceBoardRows'
+        ));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function products(Request $request): View
@@ -193,6 +382,10 @@ class PublicController extends Controller
 
         ContactMessage::query()->create($validated);
 
+<<<<<<< HEAD
         return back()->with('success', 'Pesan Anda telah tersimpan dan diteruskan kepada tim PalmTrade.');
+=======
+        return back()->with('success', __('public.contact_saved'));
+>>>>>>> e97a005 (update penampilan)
     }
 }

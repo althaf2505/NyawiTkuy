@@ -1,8 +1,13 @@
+<<<<<<< HEAD
 @extends('layouts.dashboard', ['title' => 'Category Management', 'breadcrumb' => 'Admin / Categories'])
+=======
+@extends('layouts.dashboard', ['title' => __('nav.category_management'), 'breadcrumb' => __('common.role_admin').' / '.__('nav.category_management')])
+>>>>>>> e97a005 (update penampilan)
 
 @section('content')
     <div class="page-header">
         <div>
+<<<<<<< HEAD
             <h1 class="page-title">Manajemen Kategori Produk</h1>
 <<<<<<< HEAD
             <p class="page-subtitle">Kelola kategori komoditas kelapa sawit yang tersedia bagi seluruh eksportir.</p>
@@ -15,10 +20,21 @@
     <div class="grid-2" style="grid-template-columns:1fr 1.6fr;">
         <div class="card">
             <div class="card-header"><h2 class="card-title">Tambah Kategori Baru</h2></div>
+=======
+            <h1 class="page-title">{{ __('nav.category_management') }}</h1>
+            <p class="page-subtitle">{{ __('admin.dashboard_subtitle') }}</p>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.6fr] gap-5">
+        <div class="card h-fit">
+            <div class="card-header"><h2 class="card-title">{{ __('common.create') }} {{ __('product.category') }}</h2></div>
+>>>>>>> e97a005 (update penampilan)
             <div class="card-body">
                 <form method="POST" action="{{ route('admin.categories.store') }}">
                     @csrf
                     <div class="form-group">
+<<<<<<< HEAD
                         <label class="form-label">Nama Kategori *</label>
                         <input class="form-input" name="name" required placeholder="Contoh: Palm Fatty Acid Distillate (PFAD)">
                     </div>
@@ -32,11 +48,28 @@
                         </label>
                     </div>
                     <button type="submit" class="btn btn-primary" style="width:100%;">Simpan Kategori</button>
+=======
+                        <label class="form-label">{{ __('product.category') }} *</label>
+                        <input class="form-input" name="name" required placeholder="Palm Fatty Acid Distillate (PFAD)">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">{{ __('product.description') }}</label>
+                        <textarea class="form-textarea" name="description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="flex items-center gap-2 text-[13px] font-semibold text-ink cursor-pointer">
+                            <input type="checkbox" name="is_active" value="1" checked class="w-4 h-4 accent-primary-700">
+                            <span>{{ pt_status('active') }}</span>
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-full">{{ __('common.save') }}</button>
+>>>>>>> e97a005 (update penampilan)
                 </form>
             </div>
         </div>
 
         <div class="card">
+<<<<<<< HEAD
             <div class="card-header"><h2 class="card-title">Daftar Kategori</h2></div>
             <div class="table-responsive">
                 <table class="table">
@@ -60,11 +93,18 @@
                                     </form>
 =======
                     <thead><tr><th>Kategori</th><th>Produk (Aktif/Total)</th><th>Edit &amp; Status</th></tr></thead>
+=======
+            <div class="card-header"><h2 class="card-title">{{ __('nav.category_management') }}</h2></div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead><tr><th>{{ __('product.category') }}</th><th>{{ __('nav.products') }}</th><th>{{ __('common.actions') }}</th></tr></thead>
+>>>>>>> e97a005 (update penampilan)
                     <tbody>
                         @foreach($categories as $cat)
                             <tr>
                                 <td>
                                     <strong>{{ $cat->name }}</strong>
+<<<<<<< HEAD
                                     <div style="font-size:11px;color:var(--muted);">{{ $cat->description }}</div>
                                 </td>
                                 <td>
@@ -93,6 +133,35 @@
                                         @endif
                                     </div>
 >>>>>>> 5b37df9 (Perbaikan)
+=======
+                                    <div class="text-[12px] text-muted">{{ $cat->description }}</div>
+                                </td>
+                                <td>
+                                    <a href="{{ route('admin.products.index', ['category_id' => $cat->id]) }}" class="font-mono-num text-primary-700 font-semibold hover:underline">
+                                        {{ pt_number($cat->approved_products_count) }} / {{ pt_number($cat->products_count) }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="flex gap-2 flex-wrap items-center">
+                                        <form method="POST" action="{{ route('admin.categories.update', $cat) }}" class="flex gap-2 flex-wrap items-center">
+                                            @csrf
+                                            @method('PUT')
+                                            <input class="form-input !min-h-[34px] !py-1 !text-[12px] !max-w-[160px]" name="name" value="{{ $cat->name }}" required>
+                                            <input type="hidden" name="description" value="{{ $cat->description }}">
+                                            <label class="text-[12px] flex gap-1.5 items-center cursor-pointer">
+                                                <input type="checkbox" name="is_active" value="1" @checked($cat->is_active) class="w-4 h-4 accent-primary-700"> {{ pt_status('active') }}
+                                            </label>
+                                            <button type="submit" class="btn btn-secondary btn-sm">{{ __('common.update') }}</button>
+                                        </form>
+                                        @if($cat->products_count === 0)
+                                            <form method="POST" action="{{ route('admin.categories.destroy', $cat) }}" onsubmit="return confirm('{{ __('common.confirm_delete') }}')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm">{{ __('common.delete') }}</button>
+                                            </form>
+                                        @endif
+                                    </div>
+>>>>>>> e97a005 (update penampilan)
                                 </td>
                             </tr>
                         @endforeach

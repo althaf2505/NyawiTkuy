@@ -1,6 +1,7 @@
 @extends('layouts.public')
 
 @section('content')
+<<<<<<< HEAD
 <style>
     .auth-page{display:grid;min-height:calc(100vh - 76px);place-items:center;padding:52px 0}
     .auth-card{width:min(100%,490px);padding:36px;border:1px solid var(--line);background:white;border-radius:4px}
@@ -29,11 +30,36 @@
         @endif
 
         <form class="auth-form" method="POST" action="{{ route('login') }}">
+=======
+<main class="container-shell min-h-[calc(100vh-140px)] grid place-items-center py-12">
+    <section class="card w-full max-w-[490px] p-8 mb-0">
+        <p class="eyebrow">{{ __('auth.login_eyebrow') }}</p>
+        <h1 class="mt-2 text-[28px] font-bold tracking-[-0.02em] text-ink">{{ __('auth.login_title') }}</h1>
+        <p class="mt-1.5 mb-6 text-[14px] text-muted">{{ __('auth.login_subtitle') }}</p>
+
+        @if(session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if($errors->any())
+            <div class="alert alert-danger">{{ $errors->first() }}</div>
+        @endif
+
+        <form class="space-y-4" method="POST" action="{{ route('login') }}">
+>>>>>>> e97a005 (update penampilan)
             @csrf
-            <label>
-                Alamat Email
-                <input type="email" name="email" value="{{ old('email') }}" autocomplete="email" placeholder="nama@perusahaan.com" required autofocus>
+            <div class="form-group mb-0">
+                <label class="form-label">{{ __('auth.email') }}</label>
+                <input class="form-input" type="email" name="email" value="{{ old('email') }}" autocomplete="email" placeholder="nama@perusahaan.com" required autofocus>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label">{{ __('auth.password') }}</label>
+                <input class="form-input" type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
+            </div>
+            <label class="flex items-center gap-2 text-[13px] text-muted cursor-pointer">
+                <input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-primary-700">
+                <span>{{ __('auth.remember') }}</span>
             </label>
+<<<<<<< HEAD
             <label>
                 Kata Sandi
                 <input type="password" name="password" autocomplete="current-password" placeholder="••••••••" required>
@@ -58,6 +84,24 @@
             • Exporter 2: <code>ivomas@palmtrade.id</code> / <code>password</code><br>
             • Exporter 3: <code>bumimadu@palmtrade.id</code> / <code>password</code><br>
             • Buyer: <code>buyer@palmtrade.id</code> / <code>password</code>
+=======
+            <button class="btn btn-primary w-full" type="submit">{{ __('auth.login_btn') }}</button>
+        </form>
+
+        <div class="mt-5 pt-4 border-t border-border text-[13px] text-muted leading-[1.8]">
+            {{ __('auth.no_account') }}<br>
+            <a class="text-link" href="{{ route('register', request()->only('redirect_to')) }}">{{ __('auth.register_buyer_link') }}</a> ·
+            <a class="text-link" href="{{ route('register.exporter') }}">{{ __('auth.register_exporter_link') }}</a>
+        </div>
+
+        <div class="mt-4 p-3.5 rounded-[8px] bg-surface-subtle border border-border text-[12px] text-muted leading-[1.7]">
+            <strong class="text-ink block mb-1">{{ __('auth.demo_accounts') }}:</strong>
+            • {{ __('common.role_admin') }}: <code class="font-mono-num text-ink">admin@palmtrade.id</code> / <code class="font-mono-num text-ink">password</code><br>
+            • {{ __('common.role_exporter') }} 1: <code class="font-mono-num text-ink">lampung@palmtrade.id</code> / <code class="font-mono-num text-ink">password</code><br>
+            • {{ __('common.role_exporter') }} 2: <code class="font-mono-num text-ink">ivomas@palmtrade.id</code> / <code class="font-mono-num text-ink">password</code><br>
+            • {{ __('common.role_exporter') }} 3: <code class="font-mono-num text-ink">bumimadu@palmtrade.id</code> / <code class="font-mono-num text-ink">password</code><br>
+            • {{ __('common.role_buyer') }}: <code class="font-mono-num text-ink">buyer@palmtrade.id</code> / <code class="font-mono-num text-ink">password</code>
+>>>>>>> e97a005 (update penampilan)
         </div>
     </section>
 </main>

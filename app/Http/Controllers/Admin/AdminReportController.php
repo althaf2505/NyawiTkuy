@@ -17,6 +17,7 @@ class AdminReportController extends Controller
     public function index(): View
     {
 <<<<<<< HEAD
+<<<<<<< HEAD
         $totalOrderValue = Order::query()->where('status', '!=', 'cancelled')->sum('total_price');
         $verifiedPaymentValue = Payment::query()->where('payment_status', 'verified')->sum('amount');
 
@@ -68,18 +69,55 @@ class AdminReportController extends Controller
             ->take(8)
             ->get();
 
+=======
+        $orderTotalsByCurrency = Order::query()
+            ->where('status', '!=', 'cancelled')
+            ->selectRaw('currency, count(*) as orders_count, sum(total_price) as total_amount')
+            ->groupBy('currency')
+            ->orderBy('currency')
+            ->get();
+
+        $verifiedPaymentsByCurrency = Payment::query()
+            ->where('payment_status', 'verified')
+            ->selectRaw('currency, count(*) as payments_count, sum(amount) as total_amount')
+            ->groupBy('currency')
+            ->orderBy('currency')
+            ->get();
+
+        $ordersByStatus = Order::query()
+            ->selectRaw('status, currency, count(*) as count, sum(total_price) as total_amount')
+            ->groupBy('status', 'currency')
+            ->orderBy('status')
+            ->get();
+
+        $topExporters = Order::query()
+            ->where('status', '!=', 'cancelled')
+            ->with('exporter')
+            ->selectRaw('exporter_id, currency, count(*) as orders_count, sum(total_price) as total_value')
+            ->groupBy('exporter_id', 'currency')
+            ->orderByDesc('total_value')
+            ->take(8)
+            ->get();
+
+>>>>>>> e97a005 (update penampilan)
         $contactMessages = ContactMessage::query()->latest()->take(20)->get();
 
         return view('admin.reports.index', compact(
             'orderTotalsByCurrency',
             'verifiedPaymentsByCurrency',
+<<<<<<< HEAD
 >>>>>>> 5b37df9 (Perbaikan)
+=======
+>>>>>>> e97a005 (update penampilan)
             'ordersByStatus',
             'topExporters',
             'contactMessages'
         ));
 <<<<<<< HEAD
+<<<<<<< HEAD
 =======
+=======
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function updateContactStatus(Request $request, ContactMessage $contactMessage): RedirectResponse
@@ -90,8 +128,12 @@ class AdminReportController extends Controller
 
         $contactMessage->update(['status' => $validated['status']]);
 
+<<<<<<< HEAD
         return back()->with('success', 'Status pesan kontak diperbarui.');
 >>>>>>> 5b37df9 (Perbaikan)
+=======
+        return back()->with('success', __('admin.contact_updated'));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function exportCsv(): StreamedResponse

@@ -82,10 +82,14 @@ class BuyerOrderController extends Controller
 
         $validated = $request->validate([
 <<<<<<< HEAD
+<<<<<<< HEAD
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
 =======
             'bank_account_id' => ['required', Rule::exists('bank_accounts', 'id')->where('is_active', true)],
 >>>>>>> 5b37df9 (Perbaikan)
+=======
+            'bank_account_id' => ['required', Rule::exists('bank_accounts', 'id')->where('is_active', true)],
+>>>>>>> e97a005 (update penampilan)
             'bank_name' => ['required', 'string', 'max:150'],
             'account_name' => ['required', 'string', 'max:150'],
             'reference_number' => ['nullable', 'string', 'max:150'],
@@ -126,7 +130,11 @@ class BuyerOrderController extends Controller
             );
         });
 
+<<<<<<< HEAD
         return back()->with('success', 'Bukti transfer berhasil diunggah dan berstatus Waiting Verification oleh Admin.');
+=======
+        return back()->with('success', __('payment.uploaded_flash'));
+>>>>>>> e97a005 (update penampilan)
     }
 
     public function downloadPaymentProof(Payment $payment): StreamedResponse

@@ -25,11 +25,33 @@ class PalmTradePagesAndGovernanceTest extends TestCase
     {
         $this->seed();
 
+<<<<<<< HEAD
         $this->get('/')->assertOk()->assertSee('PT Palm Lampung')->assertSee('PT Salim Ivomas Tbk');
         $this->get('/products')->assertOk()->assertSee('Crude Palm Oil');
         $this->get('/exporters')->assertOk()->assertSee('PT Bumi Madu');
         $this->get('/about')->assertOk();
         $this->get('/export-process')->assertOk()->assertSee('Shipment Tracking');
+=======
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('PT Palm Lampung')
+            ->assertSee('PT Salim Ivomas Tbk')
+            ->assertSee('Papan Harga Indikatif')
+            ->assertSee('Tentang PalmTrade')
+            ->assertSee('Minta Penawaran')
+            ->assertSee('Lihat Produk')
+            ->assertSee('Ajukan RFQ')
+            ->assertSee('Lihat Detail')
+            ->assertSee('Daftar sebagai Eksportir')
+            ->assertDontSee('Explore Solutions')
+            ->assertDontSee('Learn More')
+            ->assertDontSee('Explore Products')
+            ->assertDontSee('Become an Exporter');
+        $this->get('/products')->assertOk()->assertSee('Crude Palm Oil');
+        $this->get('/exporters')->assertOk()->assertSee('PT Bumi Madu');
+        $this->get('/about')->assertOk();
+        $this->get('/export-process')->assertOk()->assertSee('8. Pelacakan Pengapalan');
+>>>>>>> e97a005 (update penampilan)
         $this->get('/contact')->assertOk();
 
         $product = Product::query()->firstOrFail();
@@ -63,7 +85,11 @@ class PalmTradePagesAndGovernanceTest extends TestCase
 
         // Exporter pages
         $this->actingAs($exporter)->get(route('exporter.dashboard'))->assertOk();
+<<<<<<< HEAD
         $this->actingAs($exporter)->get(route('exporter.profile'))->assertOk();
+=======
+        $this->actingAs($exporter)->get(route('exporter.settings'))->assertOk()->assertSee('Profil Perusahaan');
+>>>>>>> e97a005 (update penampilan)
         $this->actingAs($exporter)->get(route('exporter.products.index'))->assertOk();
         $this->actingAs($exporter)->get(route('exporter.products.create'))->assertOk();
         $this->actingAs($exporter)->get(route('exporter.documents.index'))->assertOk();
@@ -73,8 +99,13 @@ class PalmTradePagesAndGovernanceTest extends TestCase
         $this->actingAs($exporter)->get(route('exporter.trackings.index'))->assertOk();
 
         // Buyer pages
+<<<<<<< HEAD
         $this->actingAs($buyer)->get(route('buyer.dashboard'))->assertOk();
         $this->actingAs($buyer)->get(route('buyer.profile'))->assertOk();
+=======
+        $this->actingAs($buyer)->get(route('buyer.dashboard'))->assertOk()->assertSee('Jelajahi Produk Sawit');
+        $this->actingAs($buyer)->get(route('buyer.settings'))->assertOk()->assertSee('Profil Perusahaan');
+>>>>>>> e97a005 (update penampilan)
         $this->actingAs($buyer)->get(route('buyer.inquiries.index'))->assertOk();
         $this->actingAs($buyer)->get(route('buyer.quotations.index'))->assertOk();
         $this->actingAs($buyer)->get(route('buyer.inquiries.create'))->assertOk();
@@ -313,7 +344,11 @@ class PalmTradePagesAndGovernanceTest extends TestCase
         // 5. Exporter negotiations=1 filter works
         $this->actingAs($exporterUser)->get(route('exporter.inquiries.index', ['negotiations' => 1]))
             ->assertOk()
+<<<<<<< HEAD
             ->assertSee('Quotations & Negosiasi Harga');
+=======
+            ->assertSee('Penawaran & Negosiasi');
+>>>>>>> e97a005 (update penampilan)
 
         // 6. Deleting one product in Admin Product Management decreases product count in Exporter Verification
         $initialCount = $business->products()->count();
@@ -333,4 +368,102 @@ class PalmTradePagesAndGovernanceTest extends TestCase
             ->assertOk()
             ->assertSee("Produk Perusahaan ({$expectedAfterDelete})");
     }
+<<<<<<< HEAD
+=======
+
+    public function test_homepage_hides_zero_product_exporters_and_uses_company_monograms(): void
+    {
+        $this->seed();
+
+        $emptyExporterUser = User::query()->create([
+            'name' => 'Empty Exporter',
+            'email' => 'empty.exporter@palmtrade.id',
+            'password' => 'password',
+            'role' => 'exporter',
+            'country' => 'Indonesia',
+            'status' => 'approved',
+            'email_verified_at' => now(),
+        ]);
+
+        Business::query()->create([
+            'user_id' => $emptyExporterUser->id,
+            'business_name' => 'PT Tanpa Produk Nusantara',
+            'address' => 'Dumai, Riau',
+            'country' => 'Indonesia',
+            'business_type' => 'Exporter',
+            'legal_number' => 'NIB-0000111122223',
+            'verification_status' => 'approved',
+        ]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertDontSee('PT Tanpa Produk Nusantara')
+            ->assertSee('PL')
+            ->assertSee('SI')
+            ->assertSee('BM');
+    }
+
+    public function test_locale_switch_persists_across_public_and_role_dashboards_and_formats_values(): void
+    {
+        $this->seed();
+
+        // Default ID locale
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Papan Harga Indikatif')
+            ->assertSee('Minta Penawaran');
+
+        // Guest switches to EN
+        $this->from('/')
+            ->post(route('locale.update'), ['locale' => 'en'])
+            ->assertRedirect('/')
+            ->assertCookie('palmtrade_locale', 'en');
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Indicative Price Board')
+            ->assertSee('Request Quote')
+            ->assertSee('View Products');
+
+        $this->get('/export-process')
+            ->assertOk()
+            ->assertSee('8. Shipment Tracking');
+
+        // Authenticated buyer keeps EN and stores preferred_locale in DB
+        $buyer = User::query()->where('email', 'buyer@palmtrade.id')->firstOrFail();
+        $this->actingAs($buyer)
+            ->from(route('buyer.dashboard'))
+            ->post(route('locale.update'), ['locale' => 'en'])
+            ->assertRedirect(route('buyer.dashboard'));
+
+        $this->assertSame('en', $buyer->fresh()->preferred_locale);
+
+        $this->actingAs($buyer->fresh())
+            ->get(route('buyer.settings'))
+            ->assertOk()
+            ->assertSee('Company Profile')
+            ->assertSee('Buyer Workspace');
+
+        // Locale formatters respect active locale
+        app()->setLocale('id');
+        $this->assertSame('1.250.000', pt_number(1250000));
+        $this->assertSame('3 Des 2026', pt_date('2026-12-03'));
+
+        app()->setLocale('en');
+        $this->assertSame('1,250,000', pt_number(1250000));
+        $this->assertSame('Dec 3, 2026', pt_date('2026-12-03'));
+
+        // Switching back to ID persists
+        $this->actingAs($buyer->fresh())
+            ->from(route('buyer.dashboard'))
+            ->post(route('locale.update'), ['locale' => 'id'])
+            ->assertRedirect(route('buyer.dashboard'));
+
+        $this->assertSame('id', $buyer->fresh()->preferred_locale);
+        $this->actingAs($buyer->fresh())
+            ->get(route('buyer.settings'))
+            ->assertOk()
+            ->assertSee('Profil Perusahaan');
+    }
+>>>>>>> e97a005 (update penampilan)
 }
