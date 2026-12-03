@@ -160,6 +160,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(
     Route::get('/products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('/products/{product}', [AdminProductController::class, 'show'])->name('products.show');
     Route::post('/products/{product}/moderate', [AdminProductController::class, 'moderate'])->name('products.moderate');
+    Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])->name('products.destroy');
 
     Route::get('/documents', [AdminDocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents/{document}/verify', [AdminDocumentController::class, 'verify'])->name('documents.verify');
@@ -167,6 +168,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(
 
     Route::get('/orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [AdminOrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{order}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
     Route::get('/orders/documents/{document}', [AdminOrderController::class, 'downloadDocument'])->name('orders.documents.download');
 
     Route::get('/payments', [AdminPaymentController::class, 'index'])->name('payments.index');
@@ -181,6 +183,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->as('admin.')->group(
 
     Route::get('/reports', [AdminReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [AdminReportController::class, 'exportCsv'])->name('reports.export');
+    Route::patch('/reports/contact/{contactMessage}', [AdminReportController::class, 'updateContactStatus'])->name('reports.contact-status');
     Route::get('/logs', [AdminReportController::class, 'activityLogs'])->name('logs.index');
 
     Route::get('/profile', [AdminProfileController::class, 'show'])->name('profile');
