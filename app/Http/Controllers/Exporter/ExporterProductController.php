@@ -34,11 +34,7 @@ class ExporterProductController extends Controller
 
         if (! $business->isApproved()) {
             return redirect()->route('exporter.products.index')
-<<<<<<< HEAD
-                ->with('error', 'Perusahaan Anda harus disetujui Admin terlebih dahulu sebelum mengajukan produk baru.');
-=======
                 ->with('error', __('exporter.unverified_block'));
->>>>>>> e97a005 (update penampilan)
         }
 
         $categories = Category::query()->active()->orderBy('name')->get();
@@ -119,11 +115,7 @@ class ExporterProductController extends Controller
         ActivityLogger::log('product.submitted', "Exporter {$business->business_name} submitted product {$product->name} ({$product->sku}) for approval.", $product);
 
         return redirect()->route('exporter.products.index')
-<<<<<<< HEAD
-            ->with('success', 'Produk berhasil diajukan dan menunggu persetujuan Admin sebelum tampil di katalog.');
-=======
             ->with('success', __('product.created_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function edit(Request $request, Product $product): View
@@ -171,14 +163,7 @@ class ExporterProductController extends Controller
 
         $needsModeration = $product->verification_status === 'rejected'
             || $request->boolean('resubmit')
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
             || $product->category_id !== (int) $validated['category_id']
->>>>>>> 5b37df9 (Perbaikan)
-=======
-            || $product->category_id !== (int) $validated['category_id']
->>>>>>> e97a005 (update penampilan)
             || $product->name !== $validated['name']
             || $product->description !== $validated['description'];
 
@@ -206,13 +191,8 @@ class ExporterProductController extends Controller
 
         return redirect()->route('exporter.products.index')
             ->with('success', $needsModeration
-<<<<<<< HEAD
-                ? 'Produk diperbarui dan dikirim ulang untuk moderasi Admin.'
-                : 'Harga, MOQ, dan detail produk berhasil diperbarui.');
-=======
                 ? __('product.updated_remoderate_flash')
                 : __('product.updated_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function toggleStatus(Product $product): RedirectResponse
@@ -220,43 +200,24 @@ class ExporterProductController extends Controller
         Gate::authorize('update', $product);
 
         if ($product->verification_status !== 'approved') {
-<<<<<<< HEAD
-            return back()->withErrors(['status' => 'Hanya produk yang sudah disetujui Admin yang dapat diaktifkan/nonaktifkan.']);
-=======
             return back()->withErrors(['status' => __('errors.unauthorized')]);
->>>>>>> e97a005 (update penampilan)
         }
 
         $newStatus = $product->status === 'approved' ? 'inactive' : 'approved';
         $product->update(['status' => $newStatus]);
 
-<<<<<<< HEAD
-        return back()->with('success', $newStatus === 'approved' ? 'Produk kembali aktif di katalog.' : 'Produk dinonaktifkan dari katalog publik.');
-=======
         return back()->with('success', $newStatus === 'approved' ? __('product.toggled_on') : __('product.toggled_off'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function destroy(Product $product): RedirectResponse
     {
         Gate::authorize('delete', $product);
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
-        $product->documents()->delete();
->>>>>>> 5b37df9 (Perbaikan)
-        $product->update(['status' => 'inactive']);
-        $product->delete();
-
-        return redirect()->route('exporter.products.index')->with('success', 'Produk berhasil dihapus.');
-=======
         $product->documents()->delete();
         $product->update(['status' => 'inactive']);
         $product->delete();
 
         return redirect()->route('exporter.products.index')->with('success', __('product.deleted_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     private function parseSpecifications(string $text): array

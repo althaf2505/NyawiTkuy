@@ -69,11 +69,7 @@ class ExporterOrderController extends Controller
 
         ActivityLogger::log('order_document.uploaded', "Exporter uploaded export document '{$doc->title}' for Order {$order->order_number}.", $doc);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Dokumen ekspor berhasil diunggah.');
-=======
         return back()->with('success', __('order.doc_uploaded'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function downloadDocument(OrderDocument $document): StreamedResponse
@@ -102,11 +98,7 @@ class ExporterOrderController extends Controller
         ]);
 
         if ($order->status === 'completed') {
-<<<<<<< HEAD
-            return back()->withErrors(['tracking' => 'Order ini sudah berstatus selesai.']);
-=======
             return back()->withErrors(['tracking' => __('tracking.already_completed')]);
->>>>>>> e97a005 (update penampilan)
         }
 
         DB::transaction(function () use ($order, $validated, $request): void {
@@ -137,11 +129,7 @@ class ExporterOrderController extends Controller
             );
         });
 
-<<<<<<< HEAD
-        return back()->with('success', 'Informasi pelacakan ekspor dan status pengiriman berhasil diperbarui.');
-=======
         return back()->with('success', __('tracking.updated_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function payments(Request $request): View

@@ -30,11 +30,7 @@ class BuyerProfileController extends Controller
 
         $request->user()->update($validated);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Profil perusahaan & akun Buyer berhasil diperbarui.');
-=======
         return back()->with('success', __('buyer.profile_updated'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -48,10 +44,6 @@ class BuyerProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Kata sandi berhasil diperbarui.');
-=======
         return back()->with('success', __('buyer.password_updated'));
->>>>>>> e97a005 (update penampilan)
     }
 }

@@ -25,10 +25,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'company_name',
         'business_address',
         'status',
-<<<<<<< HEAD
-=======
         'preferred_locale',
->>>>>>> e97a005 (update penampilan)
         'email_verified_at',
     ];
 

@@ -25,13 +25,6 @@ class PalmTradePagesAndGovernanceTest extends TestCase
     {
         $this->seed();
 
-<<<<<<< HEAD
-        $this->get('/')->assertOk()->assertSee('PT Palm Lampung')->assertSee('PT Salim Ivomas Tbk');
-        $this->get('/products')->assertOk()->assertSee('Crude Palm Oil');
-        $this->get('/exporters')->assertOk()->assertSee('PT Bumi Madu');
-        $this->get('/about')->assertOk();
-        $this->get('/export-process')->assertOk()->assertSee('Shipment Tracking');
-=======
         $this->get('/')
             ->assertOk()
             ->assertSee('PT Palm Lampung')
@@ -51,7 +44,6 @@ class PalmTradePagesAndGovernanceTest extends TestCase
         $this->get('/exporters')->assertOk()->assertSee('PT Bumi Madu');
         $this->get('/about')->assertOk();
         $this->get('/export-process')->assertOk()->assertSee('8. Pelacakan Pengapalan');
->>>>>>> e97a005 (update penampilan)
         $this->get('/contact')->assertOk();
 
         $product = Product::query()->firstOrFail();
@@ -85,11 +77,7 @@ class PalmTradePagesAndGovernanceTest extends TestCase
 
         // Exporter pages
         $this->actingAs($exporter)->get(route('exporter.dashboard'))->assertOk();
-<<<<<<< HEAD
-        $this->actingAs($exporter)->get(route('exporter.profile'))->assertOk();
-=======
         $this->actingAs($exporter)->get(route('exporter.settings'))->assertOk()->assertSee('Profil Perusahaan');
->>>>>>> e97a005 (update penampilan)
         $this->actingAs($exporter)->get(route('exporter.products.index'))->assertOk();
         $this->actingAs($exporter)->get(route('exporter.products.create'))->assertOk();
         $this->actingAs($exporter)->get(route('exporter.documents.index'))->assertOk();
@@ -99,13 +87,8 @@ class PalmTradePagesAndGovernanceTest extends TestCase
         $this->actingAs($exporter)->get(route('exporter.trackings.index'))->assertOk();
 
         // Buyer pages
-<<<<<<< HEAD
-        $this->actingAs($buyer)->get(route('buyer.dashboard'))->assertOk();
-        $this->actingAs($buyer)->get(route('buyer.profile'))->assertOk();
-=======
         $this->actingAs($buyer)->get(route('buyer.dashboard'))->assertOk()->assertSee('Jelajahi Produk Sawit');
         $this->actingAs($buyer)->get(route('buyer.settings'))->assertOk()->assertSee('Profil Perusahaan');
->>>>>>> e97a005 (update penampilan)
         $this->actingAs($buyer)->get(route('buyer.inquiries.index'))->assertOk();
         $this->actingAs($buyer)->get(route('buyer.quotations.index'))->assertOk();
         $this->actingAs($buyer)->get(route('buyer.inquiries.create'))->assertOk();
@@ -344,11 +327,7 @@ class PalmTradePagesAndGovernanceTest extends TestCase
         // 5. Exporter negotiations=1 filter works
         $this->actingAs($exporterUser)->get(route('exporter.inquiries.index', ['negotiations' => 1]))
             ->assertOk()
-<<<<<<< HEAD
-            ->assertSee('Quotations & Negosiasi Harga');
-=======
             ->assertSee('Penawaran & Negosiasi');
->>>>>>> e97a005 (update penampilan)
 
         // 6. Deleting one product in Admin Product Management decreases product count in Exporter Verification
         $initialCount = $business->products()->count();
@@ -368,8 +347,6 @@ class PalmTradePagesAndGovernanceTest extends TestCase
             ->assertOk()
             ->assertSee("Produk Perusahaan ({$expectedAfterDelete})");
     }
-<<<<<<< HEAD
-=======
 
     public function test_homepage_hides_zero_product_exporters_and_uses_company_monograms(): void
     {
@@ -465,5 +442,4 @@ class PalmTradePagesAndGovernanceTest extends TestCase
             ->assertOk()
             ->assertSee('Profil Perusahaan');
     }
->>>>>>> e97a005 (update penampilan)
 }

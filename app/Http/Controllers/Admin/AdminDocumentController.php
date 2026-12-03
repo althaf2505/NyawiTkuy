@@ -19,14 +19,7 @@ class AdminDocumentController extends Controller
         $scope = $request->query('scope');
 
         $documents = Document::query()
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
             ->where(fn ($q) => $q->whereHas('business')->orWhereHas('product'))
->>>>>>> 5b37df9 (Perbaikan)
-=======
-            ->where(fn ($q) => $q->whereHas('business')->orWhereHas('product'))
->>>>>>> e97a005 (update penampilan)
             ->with(['business', 'product.exporter', 'uploader', 'verifier'])
             ->when($status, fn ($q) => $q->where('verification_status', $status))
             ->when($scope === 'business', fn ($q) => $q->whereNotNull('business_id'))
@@ -57,11 +50,7 @@ class AdminDocumentController extends Controller
 
             ActivityLogger::log('admin.document_approved', "Admin approved document '{$document->title}'.", $document);
 
-<<<<<<< HEAD
-            return back()->with('success', "Dokumen '{$document->title}' telah disetujui.");
-=======
             return back()->with('success', __('admin.doc_approved', ['title' => $document->title]));
->>>>>>> e97a005 (update penampilan)
         }
 
         $document->update([
@@ -74,11 +63,7 @@ class AdminDocumentController extends Controller
 
         ActivityLogger::log('admin.document_rejected', "Admin rejected document '{$document->title}'.", $document, ['reason' => $validated['rejection_reason']]);
 
-<<<<<<< HEAD
-        return back()->with('success', "Dokumen '{$document->title}' ditolak.");
-=======
         return back()->with('success', __('admin.doc_rejected', ['title' => $document->title]));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function download(Document $document): StreamedResponse

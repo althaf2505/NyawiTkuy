@@ -74,11 +74,7 @@ class ExporterDocumentController extends Controller
 
         ActivityLogger::log('document.uploaded', "Exporter {$business->business_name} uploaded document: {$document->title}.", $document);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Dokumen berhasil diunggah dan menunggu pemeriksaan Admin.');
-=======
         return back()->with('success', __('exporter.doc_uploaded'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function download(Document $document): StreamedResponse
@@ -100,10 +96,6 @@ class ExporterDocumentController extends Controller
         Storage::disk('private')->delete($document->file_path);
         $document->delete();
 
-<<<<<<< HEAD
-        return back()->with('success', 'Dokumen berhasil dihapus.');
-=======
         return back()->with('success', __('exporter.doc_deleted'));
->>>>>>> e97a005 (update penampilan)
     }
 }

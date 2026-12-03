@@ -202,11 +202,7 @@ class DatabaseSeeder extends Seeder
                         'sku' => 'BM-CPO-001',
                         'description' => 'Pasokan CPO reguler dari Sumatera Utara melalui terminal curah Pelabuhan Belawan dengan jadwal pengapalan bulanan.',
                         'specifications' => ['FFA' => 'Max 5.0%', 'Moisture & Impurities' => 'Max 0.25%', 'Origin' => 'Sumatera Utara'],
-<<<<<<< HEAD
-                        'image' => 'images/products/crude-palm-oil.jpg',
-=======
                         'image' => 'images/products/sumatra-cpo-bulk.jpg',
->>>>>>> e97a005 (update penampilan)
                         'price' => 875.00,
                         'moq' => 150.00,
                         'production_capacity' => 10000.00,
@@ -219,11 +215,7 @@ class DatabaseSeeder extends Seeder
                         'sku' => 'BM-RPO-002',
                         'description' => 'RBD Palm Olein mutu ekspor dengan kestabilan tinggi, siap kirim dalam flexibag atau drum.',
                         'specifications' => ['FFA' => 'Max 0.1%', 'Iodine Value' => 'Min 56', 'Cloud Point' => 'Max 8°C'],
-<<<<<<< HEAD
-                        'image' => 'images/products/refined-palm-oil.jpg',
-=======
                         'image' => 'images/products/rbd-palm-olein-cp8.jpg',
->>>>>>> e97a005 (update penampilan)
                         'price' => 935.00,
                         'moq' => 80.00,
                         'production_capacity' => 6000.00,
@@ -236,11 +228,7 @@ class DatabaseSeeder extends Seeder
                         'sku' => 'BM-PK-003',
                         'description' => 'Palm Kernel terklasifikasi untuk kebutuhan industri minyak inti sawit dan pakan ternak ekspor.',
                         'specifications' => ['Oil Content' => 'Min 46%', 'Moisture' => 'Max 7.5%'],
-<<<<<<< HEAD
-                        'image' => 'images/products/palm-kernel.jpg',
-=======
                         'image' => 'images/products/crushed-palm-kernel.jpg',
->>>>>>> e97a005 (update penampilan)
                         'price' => 530.00,
                         'moq' => 50.00,
                         'production_capacity' => 4500.00,

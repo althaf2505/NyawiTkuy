@@ -20,31 +20,16 @@ class PublicController extends Controller
     {
         $featuredProducts = Product::query()
             ->catalogVisible()
-<<<<<<< HEAD
-            ->with(['exporter', 'category'])
-            ->latest()
-            ->take(6)
-=======
             ->with([
                 'exporter.documents' => fn ($q) => $q->where('verification_status', 'approved'),
                 'category',
             ])
             ->latest()
             ->take(8)
->>>>>>> e97a005 (update penampilan)
             ->get();
 
         $featuredExporters = Business::query()
             ->approved()
-<<<<<<< HEAD
-            ->withCount(['products' => fn ($q) => $q->catalogVisible()])
-            ->latest()
-            ->take(4)
-            ->get();
-
-        $stats = [
-            'exporters' => Business::query()->approved()->count(),
-=======
             ->whereHas('products', fn ($q) => $q->catalogVisible())
             ->withCount(['products' => fn ($q) => $q->catalogVisible()])
             ->with([
@@ -56,15 +41,11 @@ class PublicController extends Controller
 
         $stats = [
             'exporters' => Business::query()->approved()->whereHas('products', fn ($q) => $q->catalogVisible())->count(),
->>>>>>> e97a005 (update penampilan)
             'products' => Product::query()->catalogVisible()->count(),
             'categories' => Category::query()->active()->count(),
             'orders' => Order::query()->count(),
         ];
 
-<<<<<<< HEAD
-        return view('public.home', compact('featuredProducts', 'featuredExporters', 'stats'));
-=======
         $resolvePort = static function (?Business $business): string {
             if (! $business) {
                 return 'Belawan, ID';
@@ -228,7 +209,6 @@ class PublicController extends Controller
             'exporterRows',
             'priceBoardRows'
         ));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function products(Request $request): View
@@ -382,10 +362,6 @@ class PublicController extends Controller
 
         ContactMessage::query()->create($validated);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Pesan Anda telah tersimpan dan diteruskan kepada tim PalmTrade.');
-=======
         return back()->with('success', __('public.contact_saved'));
->>>>>>> e97a005 (update penampilan)
     }
 }

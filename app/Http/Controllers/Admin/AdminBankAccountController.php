@@ -39,11 +39,7 @@ class AdminBankAccountController extends Controller
 
         ActivityLogger::log('admin.bank_account_created', "Admin added destination bank account {$account->bank_name} ({$account->account_number}).", $account);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Rekening bank tujuan pembayaran berhasil ditambahkan.');
-=======
         return back()->with('success', __('admin.bank_created'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function update(Request $request, BankAccount $bankAccount): RedirectResponse
@@ -65,11 +61,7 @@ class AdminBankAccountController extends Controller
             'is_active' => $request->boolean('is_active'),
         ]);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Rekening bank berhasil diperbarui.');
-=======
         return back()->with('success', __('admin.bank_updated'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function destroy(BankAccount $bankAccount): RedirectResponse
@@ -77,19 +69,11 @@ class AdminBankAccountController extends Controller
         if ($bankAccount->payments()->exists()) {
             $bankAccount->update(['is_active' => false]);
 
-<<<<<<< HEAD
-            return back()->with('success', 'Rekening telah dinonaktifkan karena sudah memiliki riwayat transaksi.');
-=======
             return back()->with('success', __('admin.bank_deactivated'));
->>>>>>> e97a005 (update penampilan)
         }
 
         $bankAccount->delete();
 
-<<<<<<< HEAD
-        return back()->with('success', 'Rekening bank berhasil dihapus.');
-=======
         return back()->with('success', __('admin.bank_deleted'));
->>>>>>> e97a005 (update penampilan)
     }
 }

@@ -49,11 +49,7 @@ class AuthController extends Controller
             RateLimiter::hit($key, 60);
 
             return back()->withErrors([
-<<<<<<< HEAD
-                'email' => 'Email atau kata sandi tidak sesuai.',
-=======
                 'email' => __('auth.invalid_credentials'),
->>>>>>> e97a005 (update penampilan)
             ])->onlyInput('email');
         }
 
@@ -64,11 +60,7 @@ class AuthController extends Controller
             Auth::logout();
 
             return back()->withErrors([
-<<<<<<< HEAD
-                'email' => 'Akun Anda sedang ditangguhkan. Hubungi administrator PalmTrade.',
-=======
                 'email' => __('auth.account_suspended'),
->>>>>>> e97a005 (update penampilan)
             ])->onlyInput('email');
         }
 
@@ -128,11 +120,7 @@ class AuthController extends Controller
         ActivityLogger::log('auth.register_buyer', "New buyer registered: {$user->company_name} ({$user->email}).", $user, [], $user->id);
 
         return redirect()->route('verification.notice')
-<<<<<<< HEAD
-            ->with('success', 'Akun Buyer berhasil dibuat. Silakan verifikasi email Anda untuk mulai mengirim Inquiry.');
-=======
             ->with('success', __('auth.buyer_created_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function createRegisterExporter(): View
@@ -194,11 +182,7 @@ class AuthController extends Controller
         $request->session()->regenerate();
 
         return redirect()->route('exporter.dashboard')
-<<<<<<< HEAD
-            ->with('success', 'Pendaftaran Eksportir berhasil! Dokumen legalitas Anda sedang menunggu verifikasi Admin.');
-=======
             ->with('success', __('auth.exporter_created_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function verificationNotice(Request $request): View|RedirectResponse
@@ -228,17 +212,10 @@ class AuthController extends Controller
 
         $redirectTarget = $request->session()->pull('palmtrade_redirect_to');
         if ($redirectTarget && $this->isSafeInternalPath($redirectTarget)) {
-<<<<<<< HEAD
-            return redirect($redirectTarget)->with('success', 'Email berhasil diverifikasi! Anda sekarang dapat mengajukan RFQ.');
-        }
-
-        return redirect()->route('buyer.dashboard')->with('success', 'Email berhasil diverifikasi.');
-=======
             return redirect($redirectTarget)->with('success', __('auth.email_verified_rfq_flash'));
         }
 
         return redirect()->route('buyer.dashboard')->with('success', __('auth.email_verified_flash'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function resendVerification(Request $request): RedirectResponse
@@ -249,11 +226,7 @@ class AuthController extends Controller
 
         $request->user()->sendEmailVerificationNotification();
 
-<<<<<<< HEAD
-        return back()->with('success', 'Tautan verifikasi email baru telah dikirim.');
-=======
         return back()->with('success', __('auth.verification_resent'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function logout(Request $request): RedirectResponse

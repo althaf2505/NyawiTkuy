@@ -95,50 +95,24 @@ class Product extends Model
 
     /**
      * Publicly visible catalog scope:
-<<<<<<< HEAD
-<<<<<<< HEAD
-     * Exporter business must be approved, and product must be approved & active.
-=======
      * Exporter user & business must be approved, category active, and product approved & active.
->>>>>>> 5b37df9 (Perbaikan)
-=======
-     * Exporter user & business must be approved, category active, and product approved & active.
->>>>>>> e97a005 (update penampilan)
      */
     public function scopeCatalogVisible(Builder $query): Builder
     {
         return $query->where('verification_status', 'approved')
             ->where('status', 'approved')
-<<<<<<< HEAD
-<<<<<<< HEAD
-            ->whereHas('exporter', fn (Builder $q) => $q->where('verification_status', 'approved'));
-=======
-=======
->>>>>>> e97a005 (update penampilan)
             ->whereHas('category', fn (Builder $q) => $q->where('is_active', true))
             ->whereHas('exporter', fn (Builder $q) => $q
                 ->where('verification_status', 'approved')
                 ->whereHas('user', fn (Builder $uq) => $uq->where('status', 'approved')));
-<<<<<<< HEAD
->>>>>>> 5b37df9 (Perbaikan)
-=======
->>>>>>> e97a005 (update penampilan)
     }
 
     public function isCatalogVisible(): bool
     {
         return $this->verification_status === 'approved'
             && $this->status === 'approved'
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
             && $this->category !== null
             && $this->category->is_active
->>>>>>> 5b37df9 (Perbaikan)
-=======
-            && $this->category !== null
-            && $this->category->is_active
->>>>>>> e97a005 (update penampilan)
             && $this->exporter !== null
             && $this->exporter->isApproved();
     }

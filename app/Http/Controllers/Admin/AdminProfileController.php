@@ -30,11 +30,7 @@ class AdminProfileController extends Controller
 
         $request->user()->update($validated);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Pengaturan akun Administrator berhasil diperbarui.');
-=======
         return back()->with('success', __('admin.profile_updated'));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -48,10 +44,6 @@ class AdminProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-<<<<<<< HEAD
-        return back()->with('success', 'Kata sandi Administrator berhasil diperbarui.');
-=======
         return back()->with('success', __('admin.password_updated'));
->>>>>>> e97a005 (update penampilan)
     }
 }

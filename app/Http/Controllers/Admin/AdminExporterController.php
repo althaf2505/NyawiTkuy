@@ -37,12 +37,6 @@ class AdminExporterController extends Controller
 
     public function show(Business $business): View
     {
-<<<<<<< HEAD
-<<<<<<< HEAD
-        $business->load(['user', 'verifier', 'documents.verifier', 'products.category']);
-=======
-=======
->>>>>>> e97a005 (update penampilan)
         $business->load([
             'user',
             'verifier',
@@ -50,10 +44,6 @@ class AdminExporterController extends Controller
             'products.category',
             'orders' => fn ($q) => $q->with(['buyer', 'product'])->latest()->take(10),
         ]);
-<<<<<<< HEAD
->>>>>>> 5b37df9 (Perbaikan)
-=======
->>>>>>> e97a005 (update penampilan)
 
         return view('admin.exporters.show', compact('business'));
     }
@@ -63,14 +53,7 @@ class AdminExporterController extends Controller
         $validated = $request->validate([
             'action' => ['required', 'in:approve,reject,suspend'],
             'rejection_reason' => ['required_if:action,reject,suspend', 'nullable', 'string', 'max:1000'],
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
             'approve_documents' => ['sometimes', 'boolean'],
->>>>>>> 5b37df9 (Perbaikan)
-=======
-            'approve_documents' => ['sometimes', 'boolean'],
->>>>>>> e97a005 (update penampilan)
         ]);
 
         DB::transaction(function () use ($business, $validated, $request): void {
@@ -84,12 +67,6 @@ class AdminExporterController extends Controller
 
                 $business->user->update(['status' => 'approved']);
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-                // Approve pending legality documents uploaded during registration if desired or keep for separate review
-=======
-=======
->>>>>>> e97a005 (update penampilan)
                 if ($request->boolean('approve_documents', true)) {
                     $business->documents()
                         ->where('verification_status', 'pending')
@@ -101,10 +78,6 @@ class AdminExporterController extends Controller
                         ]);
                 }
 
-<<<<<<< HEAD
->>>>>>> 5b37df9 (Perbaikan)
-=======
->>>>>>> e97a005 (update penampilan)
                 ActivityLogger::log('admin.exporter_approved', "Admin approved exporter {$business->business_name}.", $business);
             } elseif ($validated['action'] === 'reject') {
                 $business->update([
@@ -131,14 +104,6 @@ class AdminExporterController extends Controller
             }
         });
 
-<<<<<<< HEAD
-<<<<<<< HEAD
-        return back()->with('success', "Status verifikasi perusahaan {$business->business_name} berhasil diperbarui.");
-=======
-        return back()->with('success', "Status verifikasi perusahaan {$business->business_name} dan akun terkait berhasil diperbarui.");
->>>>>>> 5b37df9 (Perbaikan)
-=======
         return back()->with('success', __('admin.exporter_verified', ['name' => $business->business_name]));
->>>>>>> e97a005 (update penampilan)
     }
 }

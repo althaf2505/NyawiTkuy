@@ -40,11 +40,7 @@ class AdminCategoryController extends Controller
 
         ActivityLogger::log('admin.category_created', "Admin created product category {$category->name}.", $category);
 
-<<<<<<< HEAD
-        return back()->with('success', "Kategori {$category->name} berhasil ditambahkan.");
-=======
         return back()->with('success', __('admin.category_created', ['name' => $category->name]));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function update(Request $request, Category $category): RedirectResponse
@@ -64,30 +60,18 @@ class AdminCategoryController extends Controller
 
         ActivityLogger::log('admin.category_updated', "Admin updated category {$category->name}.", $category);
 
-<<<<<<< HEAD
-        return back()->with('success', "Kategori {$category->name} berhasil diperbarui.");
-=======
         return back()->with('success', __('admin.category_updated', ['name' => $category->name]));
->>>>>>> e97a005 (update penampilan)
     }
 
     public function destroy(Category $category): RedirectResponse
     {
         if ($category->products()->exists()) {
-<<<<<<< HEAD
-            return back()->withErrors(['category' => 'Kategori yang masih memiliki produk tidak dapat dihapus.']);
-=======
             return back()->withErrors(['category' => __('admin.category_has_products')]);
->>>>>>> e97a005 (update penampilan)
         }
 
         $name = $category->name;
         $category->delete();
 
-<<<<<<< HEAD
-        return back()->with('success', "Kategori {$name} berhasil dihapus.");
-=======
         return back()->with('success', __('admin.category_deleted', ['name' => $name]));
->>>>>>> e97a005 (update penampilan)
     }
 }
