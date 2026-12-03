@@ -31,7 +31,10 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
             'role' => 'buyer',
-            'is_active' => true,
+            'country' => 'Singapore',
+            'phone' => '+65 6123 4567',
+            'company_name' => fake()->company(),
+            'status' => 'approved',
         ];
     }
 
