@@ -19,6 +19,10 @@ class AdminDocumentController extends Controller
         $scope = $request->query('scope');
 
         $documents = Document::query()
+<<<<<<< HEAD
+=======
+            ->where(fn ($q) => $q->whereHas('business')->orWhereHas('product'))
+>>>>>>> 5b37df9 (Perbaikan)
             ->with(['business', 'product.exporter', 'uploader', 'verifier'])
             ->when($status, fn ($q) => $q->where('verification_status', $status))
             ->when($scope === 'business', fn ($q) => $q->whereNotNull('business_id'))

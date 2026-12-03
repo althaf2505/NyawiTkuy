@@ -163,6 +163,10 @@ class ExporterProductController extends Controller
 
         $needsModeration = $product->verification_status === 'rejected'
             || $request->boolean('resubmit')
+<<<<<<< HEAD
+=======
+            || $product->category_id !== (int) $validated['category_id']
+>>>>>>> 5b37df9 (Perbaikan)
             || $product->name !== $validated['name']
             || $product->description !== $validated['description'];
 
@@ -212,6 +216,10 @@ class ExporterProductController extends Controller
     {
         Gate::authorize('delete', $product);
 
+<<<<<<< HEAD
+=======
+        $product->documents()->delete();
+>>>>>>> 5b37df9 (Perbaikan)
         $product->update(['status' => 'inactive']);
         $product->delete();
 

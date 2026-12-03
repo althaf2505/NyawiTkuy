@@ -23,7 +23,18 @@
                             <td><strong>{{ $neg->currency }} {{ number_format((float)$neg->total_amount, 2) }}</strong></td>
                             <td>{{ $neg->valid_until?->format('d M Y') ?? '-' }}</td>
                             <td><x-status-badge :status="$neg->status" /></td>
+<<<<<<< HEAD
                             <td><a href="{{ route('buyer.inquiries.show', $inq) }}" class="btn btn-primary btn-sm">Tinjau &amp; Negosiasi</a></td>
+=======
+                            <td>
+                                <div style="display:flex;gap:6px;">
+                                    <a href="{{ route('buyer.inquiries.show', $inq) }}" class="btn btn-primary btn-sm">Tinjau &amp; Negosiasi</a>
+                                    @if($inq->order)
+                                        <a href="{{ route('buyer.orders.show', $inq->order) }}" class="btn btn-secondary btn-sm">{{ $inq->order->order_number }}</a>
+                                    @endif
+                                </div>
+                            </td>
+>>>>>>> 5b37df9 (Perbaikan)
                         </tr>
                     @empty
                         <tr><td colspan="8" style="text-align:center;color:var(--muted);">Belum ada quotation masuk dari eksportir.</td></tr>

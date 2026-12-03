@@ -20,10 +20,23 @@ class ExporterInquiryController extends Controller
         $business = $request->user()->business()->firstOrFail();
         $status = $request->query('status');
         $search = trim((string) $request->query('q'));
+<<<<<<< HEAD
+=======
+        $onlyNegotiations = $request->boolean('negotiations');
+>>>>>>> 5b37df9 (Perbaikan)
 
         $inquiries = Inquiry::query()
             ->where('exporter_id', $business->id)
             ->with(['buyer', 'product', 'latestNegotiation', 'order'])
+<<<<<<< HEAD
+=======
+            ->when($onlyNegotiations, function ($q): void {
+                $q->where(function ($sub): void {
+                    $sub->whereHas('negotiations')
+                        ->orWhereIn('status', ['responded', 'negotiating', 'accepted']);
+                });
+            })
+>>>>>>> 5b37df9 (Perbaikan)
             ->when($status, fn ($q) => $q->where('status', $status))
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($q) use ($search): void {
@@ -37,7 +50,11 @@ class ExporterInquiryController extends Controller
             ->paginate(10)
             ->withQueryString();
 
+<<<<<<< HEAD
         return view('exporter.inquiries.index', compact('business', 'inquiries', 'status', 'search'));
+=======
+        return view('exporter.inquiries.index', compact('business', 'inquiries', 'status', 'search', 'onlyNegotiations'));
+>>>>>>> 5b37df9 (Perbaikan)
     }
 
     public function show(Request $request, Inquiry $inquiry): View

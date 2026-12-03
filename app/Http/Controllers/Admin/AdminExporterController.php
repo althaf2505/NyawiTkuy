@@ -37,7 +37,17 @@ class AdminExporterController extends Controller
 
     public function show(Business $business): View
     {
+<<<<<<< HEAD
         $business->load(['user', 'verifier', 'documents.verifier', 'products.category']);
+=======
+        $business->load([
+            'user',
+            'verifier',
+            'documents.verifier',
+            'products.category',
+            'orders' => fn ($q) => $q->with(['buyer', 'product'])->latest()->take(10),
+        ]);
+>>>>>>> 5b37df9 (Perbaikan)
 
         return view('admin.exporters.show', compact('business'));
     }
@@ -47,6 +57,10 @@ class AdminExporterController extends Controller
         $validated = $request->validate([
             'action' => ['required', 'in:approve,reject,suspend'],
             'rejection_reason' => ['required_if:action,reject,suspend', 'nullable', 'string', 'max:1000'],
+<<<<<<< HEAD
+=======
+            'approve_documents' => ['sometimes', 'boolean'],
+>>>>>>> 5b37df9 (Perbaikan)
         ]);
 
         DB::transaction(function () use ($business, $validated, $request): void {
@@ -60,7 +74,21 @@ class AdminExporterController extends Controller
 
                 $business->user->update(['status' => 'approved']);
 
+<<<<<<< HEAD
                 // Approve pending legality documents uploaded during registration if desired or keep for separate review
+=======
+                if ($request->boolean('approve_documents', true)) {
+                    $business->documents()
+                        ->where('verification_status', 'pending')
+                        ->update([
+                            'verification_status' => 'approved',
+                            'verified_by' => $request->user()->id,
+                            'verified_at' => now(),
+                            'rejection_reason' => null,
+                        ]);
+                }
+
+>>>>>>> 5b37df9 (Perbaikan)
                 ActivityLogger::log('admin.exporter_approved', "Admin approved exporter {$business->business_name}.", $business);
             } elseif ($validated['action'] === 'reject') {
                 $business->update([
@@ -87,6 +115,10 @@ class AdminExporterController extends Controller
             }
         });
 
+<<<<<<< HEAD
         return back()->with('success', "Status verifikasi perusahaan {$business->business_name} berhasil diperbarui.");
+=======
+        return back()->with('success', "Status verifikasi perusahaan {$business->business_name} dan akun terkait berhasil diperbarui.");
+>>>>>>> 5b37df9 (Perbaikan)
     }
 }

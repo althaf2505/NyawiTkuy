@@ -86,12 +86,23 @@ class Business extends Model
 
     public function scopeApproved(Builder $query): Builder
     {
+<<<<<<< HEAD
         return $query->where('verification_status', 'approved');
+=======
+        return $query->where('verification_status', 'approved')
+            ->whereHas('user', fn (Builder $q) => $q->where('status', 'approved'));
+>>>>>>> 5b37df9 (Perbaikan)
     }
 
     public function isApproved(): bool
     {
+<<<<<<< HEAD
         return $this->verification_status === 'approved';
+=======
+        return $this->verification_status === 'approved'
+            && $this->user !== null
+            && $this->user->status === 'approved';
+>>>>>>> 5b37df9 (Perbaikan)
     }
 
     public function getLogoUrlAttribute(): ?string

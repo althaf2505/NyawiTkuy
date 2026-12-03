@@ -33,6 +33,7 @@
                         <tr>
                             <td>
                                 <strong>{{ $doc->title }}</strong>
+<<<<<<< HEAD
                                 <div style="font-size:11px;color:var(--muted);">{{ $doc->document_type }} {{ $doc->is_public ? '· Publik' : '' }}</div>
                             </td>
                             <td>
@@ -40,6 +41,16 @@
                                     Produk: {{ $doc->product->name }}<div style="font-size:11px;color:var(--muted);">{{ $doc->product->exporter->business_name }}</div>
                                 @else
                                     Perusahaan: {{ $doc->business?->business_name }}
+=======
+                                <div style="font-size:11px;color:var(--muted);">{{ $doc->document_type }} {{ $doc->is_public ? '· Publik' : '· Privat' }}</div>
+                            </td>
+                            <td>
+                                @if($doc->product)
+                                    Produk: <a href="{{ route('admin.products.show', $doc->product) }}" style="color:var(--green);font-weight:700;">{{ $doc->product->name }}</a>
+                                    <div style="font-size:11px;color:var(--muted);">{{ $doc->product->exporter->business_name }}</div>
+                                @elseif($doc->business)
+                                    Perusahaan: <a href="{{ route('admin.exporters.show', $doc->business) }}" style="color:var(--green);font-weight:700;">{{ $doc->business->business_name }}</a>
+>>>>>>> 5b37df9 (Perbaikan)
                                 @endif
                             </td>
                             <td><x-status-badge :status="$doc->verification_status" /></td>
@@ -47,10 +58,19 @@
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                                     <a href="{{ route('admin.documents.download', $doc) }}" class="btn btn-secondary btn-sm">Unduh</a>
                                     @if($doc->verification_status === 'pending')
+<<<<<<< HEAD
                                         <form method="POST" action="{{ route('admin.documents.verify', $doc) }}">
                                             @csrf
                                             <input type="hidden" name="action" value="approve">
                                             <input type="hidden" name="is_public" value="{{ $doc->is_public ? 1 : 0 }}">
+=======
+                                        <form method="POST" action="{{ route('admin.documents.verify', $doc) }}" style="display:flex;gap:6px;align-items:center;">
+                                            @csrf
+                                            <input type="hidden" name="action" value="approve">
+                                            <label style="font-size:11px;display:flex;gap:4px;align-items:center;">
+                                                <input type="checkbox" name="is_public" value="1" @checked($doc->is_public)> Publik
+                                            </label>
+>>>>>>> 5b37df9 (Perbaikan)
                                             <button type="submit" class="btn btn-primary btn-sm">Setujui</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.documents.verify', $doc) }}" style="display:flex;gap:4px;">

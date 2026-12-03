@@ -99,4 +99,30 @@
             </form>
         </div>
     </div>
+<<<<<<< HEAD
+=======
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Dokumen Mutu &amp; Sertifikasi Produk Ini</h2>
+            <a href="{{ route('exporter.documents.index') }}" class="btn btn-secondary btn-sm">+ Kelola / Unggah di Menu Dokumen</a>
+        </div>
+        <div class="card-body">
+            @forelse($product->documents as $doc)
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:4px;margin-bottom:8px;">
+                    <div>
+                        <strong>{{ $doc->title }}</strong>
+                        <div style="font-size:11px;color:var(--muted);">{{ $doc->document_type }}</div>
+                    </div>
+                    <div style="display:flex;gap:8px;align-items:center;">
+                        <x-status-badge :status="$doc->verification_status" />
+                        <a href="{{ route('exporter.documents.download', $doc) }}" class="btn btn-secondary btn-sm">Unduh</a>
+                    </div>
+                </div>
+            @empty
+                <p style="font-size:13px;color:var(--muted);">Belum ada dokumen mutu untuk produk ini.</p>
+            @endforelse
+        </div>
+    </div>
+>>>>>>> 5b37df9 (Perbaikan)
 @endsection

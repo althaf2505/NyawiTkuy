@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class BuyerOrderController extends Controller
@@ -80,7 +81,11 @@ class BuyerOrderController extends Controller
         Gate::authorize('submitPayment', $order);
 
         $validated = $request->validate([
+<<<<<<< HEAD
             'bank_account_id' => ['required', 'exists:bank_accounts,id'],
+=======
+            'bank_account_id' => ['required', Rule::exists('bank_accounts', 'id')->where('is_active', true)],
+>>>>>>> 5b37df9 (Perbaikan)
             'bank_name' => ['required', 'string', 'max:150'],
             'account_name' => ['required', 'string', 'max:150'],
             'reference_number' => ['nullable', 'string', 'max:150'],
