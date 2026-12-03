@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
+use App\Services\PaymentVerificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -18,60 +18,49 @@ class AdminPaymentController extends Controller
         $status = $request->query('status');
 
         $payments = Payment::query()
-            ->with(['order.user', 'verifier'])
-            ->when($status, fn ($q) => $q->where('status', $status))
+            ->with(['order.exporter', 'order.product', 'buyer', 'bankAccount', 'verifier'])
+            ->when($status, fn ($q) => $q->where('payment_status', $status))
             ->latest()
-            ->paginate(10)
+            ->paginate(12)
             ->withQueryString();
 
-        return view('admin.payments.index', [
-            'payments' => $payments,
-            'status' => $status,
-        ]);
+        return view('admin.payments.index', compact('payments', 'status'));
     }
 
     public function show(Payment $payment): View
     {
-        $payment->load(['order.user', 'order.items', 'verifier']);
+        $payment->load(['order.exporter', 'order.product', 'buyer', 'bankAccount', 'verifier']);
 
-        return view('admin.payments.show', [
-            'payment' => $payment,
-        ]);
+        return view('admin.payments.show', compact('payment'));
     }
 
-    public function verify(Request $request, Payment $payment): RedirectResponse
-    {
+    public function verify(
+        Request $request,
+        Payment $payment,
+        PaymentVerificationService $verificationService
+    ): RedirectResponse {
         $validated = $request->validate([
             'action' => ['required', 'in:verify,reject'],
-            'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:500'],
+            'rejection_reason' => ['required_if:action,reject', 'nullable', 'string', 'max:1000'],
         ]);
 
-        $message = DB::transaction(function () use ($payment, $request, $validated): string {
-            $payment = Payment::query()->with('order')->lockForUpdate()->findOrFail($payment->id);
-
-            if (! in_array($payment->status, ['submitted', 'pending'], true)) {
-                abort(409, 'This payment has already been reviewed.');
-            }
-
-            if ($validated['action'] === 'verify') {
-                $payment->update(['status' => 'verified', 'verified_by' => $request->user()->id, 'verified_at' => now(), 'rejection_reason' => null]);
-                if ($payment->order && $payment->order->status === 'awaiting_payment') {
-                    $payment->order->update(['status' => 'processing']);
-                }
-                return 'Payment verified successfully. Order moved to processing.';
-            }
-
-            $payment->update(['status' => 'rejected', 'rejection_reason' => $validated['rejection_reason'], 'verified_by' => $request->user()->id, 'verified_at' => now()]);
-            return 'Payment rejected with stated reason.';
-        });
+        $message = $verificationService->verifyOrReject(
+            $payment,
+            $validated['action'],
+            $request->user()->id,
+            $validated['rejection_reason'] ?? null
+        );
 
         return back()->with('success', $message);
     }
 
     public function downloadProof(Payment $payment): StreamedResponse
     {
-        abort_unless($payment->proof_file && Storage::disk('private')->exists($payment->proof_file), 404);
+        abort_unless($payment->payment_proof && Storage::disk('private')->exists($payment->payment_proof), 404);
 
-        return Storage::disk('private')->download($payment->proof_file, 'payment-proof-'.$payment->payment_number.'.'.pathinfo($payment->proof_file, PATHINFO_EXTENSION));
+        return Storage::disk('private')->download(
+            $payment->payment_proof,
+            'payment-proof-'.$payment->payment_number.'.'.pathinfo($payment->payment_proof, PATHINFO_EXTENSION)
+        );
     }
 }

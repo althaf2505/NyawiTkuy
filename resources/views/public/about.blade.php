@@ -3,22 +3,33 @@
 @section('content')
 <main>
     <section class="page-hero">
-        <div class="container">
-            <p class="eyebrow" style="color:#d9bd8b">Tentang PalmTrade</p>
-            <h1>Informasi perdagangan terstruktur untuk kemitraan global yang kokoh.</h1>
-            <p>PalmTrade adalah platform perdagangan B2B ekspor komoditas kelapa sawit Indonesia yang menghubungkan perusahaan eksportir dengan pembeli internasional secara transparan, profesional, dan akuntabel.</p>
+        <div class="container-shell">
+            <p class="eyebrow">{{ __('public.about_eyebrow') }}</p>
+            <h1>{{ __('public.about_hero_title') }}</h1>
+            <p>{{ __('public.about_hero_desc') }}</p>
         </div>
     </section>
 
     <section class="section">
-        <div class="container" style="display:grid;grid-template-columns:1fr 1fr;gap:60px">
+        <div class="container-shell grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
             <div>
-                <p class="eyebrow">Pendekatan Kami</p>
-                <h2 class="section-title">Infrastruktur digital untuk alur ekspor terkelola.</h2>
+                <p class="eyebrow">{{ __('public.about_profile_eyebrow') }}</p>
+                <h2 class="section-title">{{ __('public.about_profile_title') }}</h2>
+                <p class="section-copy">{{ __('public.about_profile_desc') }}</p>
             </div>
-            <div class="section-copy" style="max-width:560px">
-                Platform ini mengintegrasikan seluruh tahapan perdagangan: mulai dari spesifikasi produk, pengajuan kebutuhan kargo oleh pembeli, formulasi penawaran resmi (Quotation Offer), penerbitan kontrak (Order), verifikasi pembayaran L/C dan T/T, hingga pembaruan tracking kapal kontainer dan curah di pelabuhan muat Indonesia.<br><br>
-                Seluruh ketentuan komersial tetap tunduk pada peninjauan kepatuhan ekspor, inspeksi surveyor independen (SGS / Sucofindo), dan kesepakatan kontraktual antara pembeli dan eksportir.
+            <div class="space-y-4">
+                <div class="card p-6 mb-0">
+                    <h3 class="text-[17px] font-bold text-ink mb-2">{{ __('public.about_vision_title') }}</h3>
+                    <p class="text-[14px] text-muted leading-[1.7] m-0">{{ __('public.about_vision_desc') }}</p>
+                </div>
+                <div class="card p-6 mb-0">
+                    <h3 class="text-[17px] font-bold text-ink mb-2">{{ __('public.about_mission_title') }}</h3>
+                    <p class="text-[14px] text-muted leading-[1.7] m-0">{{ __('public.about_mission_desc') }}</p>
+                </div>
+                <div class="card p-6 mb-0">
+                    <h3 class="text-[17px] font-bold text-ink mb-2">{{ __('public.about_gov_title') }}</h3>
+                    <p class="text-[14px] text-muted leading-[1.7] m-0">{{ __('public.about_gov_desc') }}</p>
+                </div>
             </div>
         </div>
     </section>

@@ -13,26 +13,24 @@ class BuyerProfileController extends Controller
 {
     public function show(Request $request): View
     {
-        return view('buyer.profile', [
+        return view('buyer.settings', [
             'user' => $request->user(),
         ]);
     }
 
     public function update(Request $request): RedirectResponse
     {
-        $user = $request->user();
-
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'company_name' => ['required', 'string', 'max:255'],
             'country' => ['required', 'string', 'max:100'],
             'phone' => ['required', 'string', 'max:50'],
-            'business_address' => ['nullable', 'string', 'max:1000'],
+            'business_address' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $user->update($validated);
+        $request->user()->update($validated);
 
-        return back()->with('success', 'Profile updated successfully.');
+        return back()->with('success', __('buyer.profile_updated'));
     }
 
     public function updatePassword(Request $request): RedirectResponse
@@ -46,6 +44,6 @@ class BuyerProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        return back()->with('success', 'Password updated successfully.');
+        return back()->with('success', __('buyer.password_updated'));
     }
 }

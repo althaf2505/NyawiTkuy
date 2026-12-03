@@ -3,132 +3,132 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
 class Product extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
+        'exporter_id',
+        'category_id',
         'name',
         'slug',
         'sku',
-        'category',
         'description',
         'specifications',
         'image',
-        'indicative_price',
+        'origin_country',
+        'price',
         'currency',
-        'unit',
+        'price_unit',
         'moq',
-        'stock_capacity',
-        'origin',
-        'is_active',
+        'production_capacity',
+        'packaging',
+        'target_countries',
+        'verification_status',
+        'rejection_reason',
+        'verified_by',
+        'verified_at',
+        'status',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
             'specifications' => 'array',
-            'indicative_price' => 'decimal:2',
+            'price' => 'decimal:2',
             'moq' => 'decimal:2',
-            'stock_capacity' => 'decimal:2',
-            'is_active' => 'boolean',
+            'production_capacity' => 'decimal:2',
+            'verified_at' => 'datetime',
         ];
     }
 
-    /**
-     * The "booted" method of the model.
-     */
     protected static function booted(): void
     {
-        static::creating(function (Product $product) {
-            if (empty($product->slug) && !empty($product->name)) {
-                $baseSlug = Str::slug($product->name);
-                $slug = $baseSlug;
-                $counter = 1;
+        static::creating(function (Product $product): void {
+            if (blank($product->slug)) {
+                $base = Str::slug($product->name) ?: 'product';
+                $slug = $base;
+                $suffix = 1;
                 while (static::withTrashed()->where('slug', $slug)->exists()) {
-                    $slug = "{$baseSlug}-{$counter}";
-                    $counter++;
+                    $slug = $base.'-'.$suffix++;
                 }
                 $product->slug = $slug;
             }
         });
     }
 
-    /**
-     * Scope a query to only include active products.
-     */
-    public function scopeActive(Builder $query): Builder
+    public function exporter(): BelongsTo
     {
-        return $query->where('is_active', true);
+        return $this->belongsTo(Business::class, 'exporter_id');
     }
 
-    /**
-     * Scope a query to filter products by category.
-     */
-    public function scopeByCategory(Builder $query, string $category): Builder
+    public function category(): BelongsTo
     {
-        return $query->where('category', $category);
+        return $this->belongsTo(Category::class);
     }
 
-    /**
-     * Get the quotation items referencing this product.
-     */
-    public function quotationItems(): HasMany
+    public function verifier(): BelongsTo
     {
-        return $this->hasMany(QuotationItem::class);
+        return $this->belongsTo(User::class, 'verified_by');
     }
 
-    /**
-     * Get the order items referencing this product.
-     */
-    public function orderItems(): HasMany
-    {
-        return $this->hasMany(OrderItem::class);
-    }
-
-    /**
-     * Get the documents for this product.
-     */
     public function documents(): HasMany
     {
-        return $this->hasMany(ProductDocument::class);
+        return $this->hasMany(Document::class, 'product_id');
+    }
+
+    public function inquiries(): HasMany
+    {
+        return $this->hasMany(Inquiry::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     /**
-     * Accessor for formatted indicative price with currency.
+     * Publicly visible catalog scope:
+     * Exporter user & business must be approved, category active, and product approved & active.
      */
+    public function scopeCatalogVisible(Builder $query): Builder
+    {
+        return $query->where('verification_status', 'approved')
+            ->where('status', 'approved')
+            ->whereHas('category', fn (Builder $q) => $q->where('is_active', true))
+            ->whereHas('exporter', fn (Builder $q) => $q
+                ->where('verification_status', 'approved')
+                ->whereHas('user', fn (Builder $uq) => $uq->where('status', 'approved')));
+    }
+
+    public function isCatalogVisible(): bool
+    {
+        return $this->verification_status === 'approved'
+            && $this->status === 'approved'
+            && $this->category !== null
+            && $this->category->is_active
+            && $this->exporter !== null
+            && $this->exporter->isApproved();
+    }
+
     public function getFormattedPriceAttribute(): string
     {
-        $currency = $this->currency ?: 'USD';
-        return $currency . ' ' . number_format((float) ($this->indicative_price ?? 0), 2);
+        return $this->currency.' '.number_format((float) $this->price, 2);
     }
 
-    /**
-     * Accessor for product image URL with proper storage and fallback support.
-     */
     public function getImageUrlAttribute(): string
     {
-        if (empty($this->image)) {
-            return asset('images/products/refined-palm-oil.jpg');
+        if (! $this->image) {
+            return asset('images/products/crude-palm-oil.jpg');
         }
 
-        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
+        if (str_starts_with($this->image, 'http')) {
             return $this->image;
         }
 
@@ -136,10 +136,6 @@ class Product extends Model
             return asset($this->image);
         }
 
-        if (str_starts_with($this->image, 'storage/')) {
-            return asset($this->image);
-        }
-
-        return asset('storage/' . ltrim($this->image, '/'));
+        return asset('storage/'.$this->image);
     }
 }

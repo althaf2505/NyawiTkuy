@@ -2,126 +2,119 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Str;
 
 class Order extends Model
 {
-    use HasFactory;
-
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'order_number',
-        'user_id',
-        'quotation_id',
-        'quotation_offer_id',
-        'total_amount',
+        'invoice_number',
+        'inquiry_id',
+        'negotiation_id',
+        'buyer_id',
+        'exporter_id',
+        'product_id',
+        'quantity',
+        'unit',
+        'agreed_price',
+        'total_price',
         'currency',
         'trade_terms',
         'payment_terms',
+        'destination_country',
+        'destination_port',
         'status',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
-            'total_amount' => 'decimal:2',
+            'quantity' => 'decimal:2',
+            'agreed_price' => 'decimal:2',
+            'total_price' => 'decimal:2',
         ];
     }
 
-    /**
-     * The "booted" method of the model.
-     */
     protected static function booted(): void
     {
-        static::creating(function (Order $order) {
-            if (empty($order->order_number)) {
-                do {
-                    $candidate = 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
-                } while (static::where('order_number', $candidate)->exists());
-                $order->order_number = $candidate;
+        static::creating(function (Order $order): void {
+            $suffix = strtoupper(substr(uniqid(), -5));
+            if (blank($order->order_number)) {
+                $order->order_number = 'ORD-'.now()->format('Ymd').'-'.$suffix;
             }
-
-            if (empty($order->status)) {
-                $order->status = 'pending_payment';
+            if (blank($order->invoice_number)) {
+                $order->invoice_number = 'INV-'.now()->format('Ymd').'-'.$suffix;
             }
         });
     }
 
-    /**
-     * Get the buyer user who placed the order.
-     */
-    public function user(): BelongsTo
+    public function inquiry(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Inquiry::class);
     }
 
-    /**
-     * Get the originating quotation.
-     */
-    public function quotation(): BelongsTo
+    public function negotiation(): BelongsTo
     {
-        return $this->belongsTo(Quotation::class);
+        return $this->belongsTo(Negotiation::class);
     }
 
-    /**
-     * Get the accepted quotation offer this order was generated from.
-     */
-    public function quotationOffer(): BelongsTo
+    public function buyer(): BelongsTo
     {
-        return $this->belongsTo(QuotationOffer::class, 'quotation_offer_id');
+        return $this->belongsTo(User::class, 'buyer_id');
     }
 
-    /**
-     * Get the items ordered.
-     */
-    public function items(): HasMany
+    public function exporter(): BelongsTo
     {
-        return $this->hasMany(OrderItem::class);
+        return $this->belongsTo(Business::class, 'exporter_id');
     }
 
-    /**
-     * Get all payment records for this order.
-     */
-    public function payments(): HasMany
+    public function product(): BelongsTo
     {
-        return $this->hasMany(Payment::class);
+        return $this->belongsTo(Product::class);
     }
 
-    /**
-     * Get all shipment tracking records for this order.
-     */
-    public function shipments(): HasMany
-    {
-        return $this->hasMany(Shipment::class);
-    }
-
-    /**
-     * Get trade/export documents associated with this order.
-     */
     public function documents(): HasMany
     {
-        return $this->hasMany(OrderDocument::class);
+        return $this->hasMany(OrderDocument::class)->latest();
     }
 
-    /**
-     * Get the latest shipment tracking record.
-     */
-    public function latestShipment(): HasOne
+    public function trackings(): HasMany
     {
-        return $this->hasOne(Shipment::class)->latestOfMany();
+        return $this->hasMany(ExportTracking::class)->orderByDesc('tracking_date')->orderByDesc('id');
+    }
+
+    public function latestTracking(): HasOne
+    {
+        return $this->hasOne(ExportTracking::class)->latestOfMany('tracking_date');
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(Payment::class)->latest();
+    }
+
+    public function verifiedPayment(): HasOne
+    {
+        return $this->hasOne(Payment::class)->where('payment_status', 'verified');
+    }
+
+    public function canUploadPayment(): bool
+    {
+        if ($this->status !== 'pending_payment') {
+            return false;
+        }
+
+        return ! $this->payments()
+            ->whereIn('payment_status', ['waiting_verification', 'verified'])
+            ->exists();
+    }
+
+    public function canBeProcessedByExporter(): bool
+    {
+        return in_array($this->status, ['processing', 'shipped'], true)
+            && $this->verifiedPayment()->exists();
     }
 }

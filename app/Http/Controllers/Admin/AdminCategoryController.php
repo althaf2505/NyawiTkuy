@@ -3,39 +3,75 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
+use App\Models\Category;
+use App\Services\ActivityLogger;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminCategoryController extends Controller
 {
     public function index(): View
     {
-        $categories = Product::query()
-            ->select('category')
-            ->selectRaw('count(*) as total_products')
-            ->selectRaw('sum(case when is_active = true then 1 else 0 end) as active_products')
-            ->groupBy('category')
-            ->orderBy('category')
+        $categories = Category::query()
+            ->withCount(['products', 'products as approved_products_count' => fn ($q) => $q->where('verification_status', 'approved')->where('status', 'approved')])
+            ->orderBy('name')
             ->get();
 
-        return view('admin.categories.index', [
-            'categories' => $categories,
-        ]);
+        return view('admin.categories.index', compact('categories'));
     }
 
-    public function update(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'old_category' => ['required', 'string', 'max:100'],
-            'new_category' => ['required', 'string', 'max:100'],
+            'name' => ['required', 'string', 'max:120', 'unique:categories,name'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        Product::query()
-            ->where('category', $validated['old_category'])
-            ->update(['category' => $validated['new_category']]);
+        $category = Category::query()->create([
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['name']),
+            'description' => $validated['description'] ?? null,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
 
-        return back()->with('success', "Kategori '{$validated['old_category']}' berhasil diperbarui menjadi '{$validated['new_category']}'.");
+        ActivityLogger::log('admin.category_created', "Admin created product category {$category->name}.", $category);
+
+        return back()->with('success', __('admin.category_created', ['name' => $category->name]));
+    }
+
+    public function update(Request $request, Category $category): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:120', Rule::unique('categories', 'name')->ignore($category->id)],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        $category->update([
+            'name' => $validated['name'],
+            'slug' => Str::slug($validated['name']),
+            'description' => $validated['description'] ?? null,
+            'is_active' => $request->boolean('is_active'),
+        ]);
+
+        ActivityLogger::log('admin.category_updated', "Admin updated category {$category->name}.", $category);
+
+        return back()->with('success', __('admin.category_updated', ['name' => $category->name]));
+    }
+
+    public function destroy(Category $category): RedirectResponse
+    {
+        if ($category->products()->exists()) {
+            return back()->withErrors(['category' => __('admin.category_has_products')]);
+        }
+
+        $name = $category->name;
+        $category->delete();
+
+        return back()->with('success', __('admin.category_deleted', ['name' => $name]));
     }
 }

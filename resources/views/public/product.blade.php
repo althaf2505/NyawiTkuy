@@ -1,123 +1,158 @@
 @extends('layouts.public')
 
 @section('content')
-    <style>
-        .crumb { display:flex; gap:9px; padding:24px 0; color:var(--muted); font-size:11px; } .crumb a { color:var(--green); } .product-detail { display:grid; grid-template-columns:1.1fr .9fr; gap:65px; padding:15px 0 95px; } .detail-image { min-height:550px; background:#dde8dc; } .detail-image img { width:100%; height:100%; object-fit:cover; } .detail-kicker { margin:4px 0 13px; color:var(--brass); font-size:10px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; } .detail-title { margin:0; color:var(--forest); font-family:var(--serif); font-size:55px; font-weight:400; letter-spacing:-.055em; line-height:.98; } .detail-sku { margin:14px 0 25px; color:var(--muted); font-size:12px; } .detail-description { color:var(--muted); font-size:14px; line-height:1.8; } .info-grid { display:grid; grid-template-columns:1fr 1fr; margin:29px 0; border-top:1px solid var(--line); border-left:1px solid var(--line); } .info { padding:17px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); background:white; } .info small { display:block; margin-bottom:5px; color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.07em; } .info strong { color:var(--forest); font-size:13px; } .specs { margin:26px 0 30px; padding-top:25px; border-top:1px solid var(--line); } .specs h2 { margin:0 0 14px; color:var(--forest); font-family:var(--serif); font-size:28px; font-weight:400; } .specs dl { display:grid; grid-template-columns:1fr 1fr; margin:0; } .specs div { display:contents; } .specs dt,.specs dd { margin:0; padding:11px 0; border-bottom:1px solid var(--line); font-size:12px; } .specs dt { color:var(--muted); } .specs dd { color:var(--forest); font-weight:700; text-align:right; } .inquiry { padding:25px; background:var(--forest); color:white; } .inquiry h2 { margin:0 0 8px; font-family:var(--serif); font-size:29px; font-weight:400; } .inquiry p { margin:0 0 19px; color:rgb(255 255 255 / .72); font-size:12px; line-height:1.7; } .related { padding:75px 0 0; border-top:1px solid var(--line); }
-        @media(max-width:780px) { .product-detail { grid-template-columns:1fr; gap:32px; padding-bottom:65px; } .detail-image { min-height:330px; } .detail-title { font-size:44px; } }
-    </style>
-    <main class="container">
-        <nav class="crumb" aria-label="Breadcrumb">
-            <a href="{{ route('home') }}">Beranda</a><span>/</span>
-            <a href="{{ route('products.index') }}">Produk</a><span>/</span>
-            <span>{{ $product->name }}</span>
-        </nav>
-        <section class="product-detail">
-            <div class="detail-image">
-                <img src="{{ $product->image_url }}" alt="{{ $product->name }}">
+<main class="container-shell py-6 pb-20">
+    <nav class="flex flex-wrap gap-2 py-4 text-[13px] text-muted" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="text-primary-700 hover:underline">{{ __('nav.home') }}</a>
+        <span>/</span>
+        <a href="{{ route('products.index') }}" class="text-primary-700 hover:underline">{{ __('nav.products') }}</a>
+        <span>/</span>
+        <span class="text-ink">{{ $product->name }}</span>
+    </nav>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-10 pb-16">
+        <div class="lg:col-span-6">
+            <div class="rounded-[12px] overflow-hidden border border-border bg-primary-100 aspect-[4/3]">
+                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
             </div>
-            <div>
-                <p class="detail-kicker">{{ $product->category }}</p>
-                <h1 class="detail-title">{{ $product->name }}</h1>
-                <p class="detail-sku">Kode Produk (SKU): {{ $product->sku }}</p>
-                <p class="detail-description">{{ $product->description }}</p>
-                <div class="info-grid">
-                    <div class="info">
-                        <small>Minimum Order (MOQ)</small>
-                        <strong>{{ rtrim(rtrim(number_format((float) $product->moq, 2), '0'), '.') }} {{ $product->unit }}</strong>
-                    </div>
-                    <div class="info">
-                        <small>Kapasitas Pasokan</small>
-                        <strong>{{ $product->stock_capacity ? rtrim(rtrim(number_format((float) $product->stock_capacity, 2), '0'), '.') . ' ' . $product->unit : 'Sesuai Permintaan' }}</strong>
-                    </div>
-                    <div class="info">
-                        <small>Harga Indikatif</small>
-                        <strong>{{ $product->indicative_price ? $product->formatted_price . ' / ' . $product->unit : 'Berdasarkan Penawaran' }}</strong>
-                    </div>
-                    <div class="info">
-                        <small>Asal Komoditas</small>
-                        <strong>{{ $product->origin }}</strong>
-                    </div>
+        </div>
+
+        <div class="lg:col-span-6">
+            <p class="eyebrow">{{ $product->category?->name }}</p>
+            <h1 class="mt-2 text-[30px] sm:text-[38px] font-bold tracking-[-0.02em] leading-[1.12] text-ink">{{ $product->name }}</h1>
+            <p class="mt-2 font-mono-num text-[13px] text-muted">{{ __('product.sku') }}: {{ $product->sku }} · {{ __('product.origin') }}: {{ $product->origin_country }}</p>
+            <p class="mt-4 text-[15px] leading-[1.7] text-muted">{{ $product->description }}</p>
+
+            <div class="grid grid-cols-2 border-t border-l border-border rounded-[8px] overflow-hidden my-6 bg-surface">
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.indicative_price') }}</small>
+                    <strong class="font-mono-num text-[16px] text-primary-900">{{ pt_money($product->price, $product->currency, $product->price_unit) }}</strong>
                 </div>
-                <section class="specs">
-                    <h2>Spesifikasi Teknis & Mutu</h2>
-                    @if($product->specifications)
-                        <dl>
-                            @foreach($product->specifications as $label=>$value)
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.moq') }}</small>
+                    <strong class="font-mono-num text-[16px] text-ink">{{ pt_number($product->moq) }} {{ $product->price_unit }}</strong>
+                </div>
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.capacity') }}</small>
+                    <strong class="font-mono-num text-[14px] text-ink">
+                        {{ $product->production_capacity ? pt_number($product->production_capacity).' '.$product->price_unit.__('common.per_month') : __('product.capacity_on_request') }}
+                    </strong>
+                </div>
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.packaging') }}</small>
+                    <strong class="text-[14px] text-ink">{{ $product->packaging ?? 'Bulk / Flexibag' }}</strong>
+                </div>
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.origin') }}</small>
+                    <strong class="text-[14px] text-ink">{{ $product->origin_country }}</strong>
+                </div>
+                <div class="p-4 border-r border-b border-border">
+                    <small class="block text-[11px] uppercase tracking-wider text-muted font-semibold">{{ __('product.target_countries') }}</small>
+                    <strong class="text-[14px] text-ink">{{ $product->target_countries ?? __('product.global_export') }}</strong>
+                </div>
+            </div>
+
+            @if($product->specifications)
+                <section class="pt-5 border-t border-border mb-6">
+                    <h2 class="text-[18px] font-bold text-ink mb-3">{{ __('product.tech_specs') }}</h2>
+                    <dl class="divide-y divide-border border-y border-border bg-surface rounded-[8px] px-4">
+                        @foreach($product->specifications as $label => $value)
+                            <div class="py-2.5 flex justify-between gap-4 text-[13px]">
+                                <dt class="text-muted">{{ \Illuminate\Support\Str::headline($label) }}</dt>
+                                <dd class="font-mono-num font-semibold text-ink text-right">{{ is_array($value) ? implode(', ', $value) : $value }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
+
+            <section class="pt-5 border-t border-border mb-6">
+                <h2 class="text-[18px] font-bold text-ink mb-3">{{ __('product.public_docs') }}</h2>
+                @if($product->documents->isNotEmpty())
+                    <div class="space-y-2">
+                        @foreach($product->documents as $doc)
+                            <div class="flex justify-between items-center p-3 bg-surface border border-border rounded-[8px]">
                                 <div>
-                                    <dt>{{ \Illuminate\Support\Str::headline($label) }}</dt>
-                                    <dd>{{ is_array($value) ? implode(', ', $value) : $value }}</dd>
+                                    <strong class="text-[14px] text-ink">{{ $doc->title }}</strong>
+                                    <div class="text-[12px] text-muted">{{ $doc->document_type }} · {{ pt_status($doc->verification_status) }}</div>
                                 </div>
-                            @endforeach
-                        </dl>
-                    @else
-                        <p class="detail-description">Rincian parameter uji laboratorium lengkap dikonfirmasikan pada dokumen penawaran resmi.</p>
-                    @endif
-                </section>
-                <section class="specs">
-                    <h2>Dokumen Pendukung Mutu & Sertifikasi</h2>
-                    @if($product->documents && $product->documents->where('is_public', true)->isNotEmpty())
-                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
-                            @foreach($product->documents->where('is_public', true) as $pDoc)
-                                <div style="display:flex; justify-content:space-between; align-items:center; padding:12px 16px; background:white; border:1px solid var(--line); border-radius:4px;">
-                                    <div>
-                                        <strong style="color:var(--forest); font-size:13px;">{{ $pDoc->title }}</strong>
-                                        <div style="font-size:11px; color:var(--muted)">{{ $pDoc->document_type }} ({{ $pDoc->file_size ? round($pDoc->file_size / 1024) . ' KB' : 'PDF' }})</div>
-                                    </div>
-                                    <a href="{{ route('products.documents.download', $pDoc) }}" class="button button-secondary" style="font-size:11px; padding:6px 14px;">Unduh Dokumen ↓</a>
-                                </div>
-                            @endforeach
-                        </div>
-                    @else
-                        <p class="detail-description">Sertifikat Analisis (COA), Sertifikasi RSPO, Halal, dan Material Safety Data Sheet (MSDS) dilampirkan lengkap pada tahap penawaran resmi (Quotation).</p>
-                    @endif
-                </section>
-                <div style="background:var(--ivory); border:1px solid var(--line); border-radius:6px; padding:18px; margin-bottom:28px;">
-                    <div style="font-size:10px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:var(--brass); margin-bottom:6px;">Informasi Eksportir Resmi</div>
-                    <div style="font-weight:700; color:var(--forest); font-size:14px;">PT PalmTrade Nusantara Indonesia</div>
-                    <div style="font-size:12px; color:var(--muted); margin-top:4px; line-height:1.6;">
-                        Eksportir berlisensi komoditas kelapa sawit Indonesia. Anggota Gapki & RSPO. Menyediakan pengapalan bulk vessel & flexibag container ke pelabuhan global.
+                                <a href="{{ route('documents.public.download', $doc) }}" class="btn btn-secondary btn-sm">{{ __('common.download') }}</a>
+                            </div>
+                        @endforeach
                     </div>
+                @else
+                    <p class="text-[14px] text-muted">{{ __('product.docs_on_quote') }}</p>
+                @endif
+            </section>
+
+            <div class="card p-4 flex flex-wrap justify-between items-center gap-4 mb-6">
+                <div>
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="eyebrow">{{ __('product.exporter_company') }}</span>
+                        <span class="verified-pill">{{ __('common.verified') }}</span>
+                    </div>
+                    <strong class="text-[16px] text-ink block">{{ $product->exporter->business_name }}</strong>
+                    <div class="text-[13px] text-muted">{{ $product->exporter->country }} · {{ $product->exporter->business_type }}</div>
                 </div>
-                <section class="inquiry">
-                    <h2>Ajukan Permintaan Harga (RFQ)</h2>
-                    <p>Harga resmi dan syarat pembayaran (FOB/CIF, L/C, T/T) diformulasikan berdasarkan kuantitas, waktu pengiriman, dan pelabuhan tujuan Anda.</p>
-                    @auth
-                        @if(auth()->user()->isBuyer())
-                            <a class="button button-brass" href="{{ route('buyer.quotations.create', ['product_id' => $product->id]) }}">Buat Pengajuan RFQ Sekarang <span aria-hidden="true">↗</span></a>
-                        @else
-                            <a class="button button-brass" href="{{ route('admin.dashboard') }}">Kelola Produk di Dashboard <span aria-hidden="true">↗</span></a>
-                        @endif
+                <a href="{{ route('exporters.show', $product->exporter) }}" class="btn btn-secondary btn-sm">{{ __('product.view_company') }}</a>
+            </div>
+
+            @php
+                $inquiryTarget = route('buyer.inquiries.create', ['product_id' => $product->id]);
+            @endphp
+            <section class="p-6 bg-primary-900 text-white rounded-[12px]">
+                <h2 class="text-[22px] font-bold text-white mb-2">{{ __('product.rfq_box_title') }}</h2>
+                <p class="text-[14px] text-white/80 mb-5 leading-[1.65]">
+                    {{ __('product.rfq_box_desc', ['exporter' => $product->exporter->business_name, 'product' => $product->name]) }}
+                </p>
+                @auth
+                    @if(auth()->user()->isBuyer())
+                        <a class="btn btn-accent" href="{{ $inquiryTarget }}">{{ __('product.request_rfq') }}</a>
+                    @elseif(auth()->user()->isExporter() && auth()->user()->business?->id === $product->exporter_id)
+                        <a class="btn btn-accent" href="{{ route('exporter.products.edit', $product) }}">{{ __('product.manage_own_product') }}</a>
                     @else
-                        <a class="button button-brass" href="{{ route('login') }}">Masuk untuk Mengajukan RFQ <span aria-hidden="true">↗</span></a>
-                    @endauth
-                </section>
+                        <span class="text-[13px] text-accent-500 font-semibold">{{ __('product.login_as_buyer_hint') }}</span>
+                    @endif
+                @else
+                    <div class="flex flex-wrap gap-3">
+                        <a class="btn btn-primary" href="{{ route('login', ['redirect_to' => '/buyer/inquiries/create?product_id=' . $product->id]) }}">{{ __('product.login_for_rfq') }}</a>
+                        <a class="btn btn-ghost-light" href="{{ route('register', ['redirect_to' => '/buyer/inquiries/create?product_id=' . $product->id]) }}">{{ __('product.register_buyer') }}</a>
+                    </div>
+                @endauth
+            </section>
+        </div>
+    </section>
+
+    @if($relatedProducts->isNotEmpty())
+        <section class="pt-12 border-t border-border">
+            <div class="section-top">
+                <div>
+                    <p class="eyebrow">{{ __('product.related_eyebrow') }}</p>
+                    <h2 class="section-title">{{ __('product.related_title') }}</h2>
+                </div>
+            </div>
+            <div class="product-grid">
+                @foreach($relatedProducts as $rel)
+                    <article class="product-card">
+                        <a class="product-image" href="{{ route('products.show', $rel) }}">
+                            <img src="{{ $rel->image_url }}" alt="{{ $rel->name }}">
+                        </a>
+                        <div class="product-body">
+                            <p class="product-category">{{ $rel->category?->name }}</p>
+                            <h3 class="product-name">{{ $rel->name }}</h3>
+                            <p class="product-exporter">{{ $rel->exporter->business_name }}</p>
+                            <div class="product-bottom">
+                                <span class="product-meta">
+                                    {{ __('product.moq') }}: {{ pt_number($rel->moq) }} {{ $rel->price_unit }}
+                                    <strong>{{ pt_money($rel->price, $rel->currency, $rel->price_unit) }}</strong>
+                                </span>
+                                <a class="text-link text-[13px]" href="{{ route('products.show', $rel) }}">{{ __('common.detail') }}</a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
             </div>
         </section>
-        @if($relatedProducts->isNotEmpty())
-            <section class="related">
-                <div class="section-top">
-                    <div>
-                        <p class="eyebrow">Produk Terkait</p>
-                        <h2 class="section-title">Eksplorasi Komoditas Lain</h2>
-                    </div>
-                    <a class="text-link" href="{{ route('products.index') }}">Semua Produk →</a>
-                </div>
-                <div class="product-grid">
-                    @foreach($relatedProducts as $related)
-                        <article class="product-card">
-                            <a class="product-image" href="{{ route('products.show',$related) }}">
-                                <img src="{{ $related->image_url }}" alt="{{ $related->name }}">
-                            </a>
-                            <div class="product-body">
-                                <p class="product-category">{{ $related->category }}</p>
-                                <h3 class="product-name">{{ $related->name }}</h3>
-                                <p class="product-desc">{{ \Illuminate\Support\Str::limit($related->description,90) }}</p>
-                                <a class="text-link" href="{{ route('products.show',$related) }}">Lihat Detail →</a>
-                            </div>
-                        </article>
-                    @endforeach
-                </div>
-            </section>
-        @endif
-    </main>
+    @endif
+</main>
 @endsection

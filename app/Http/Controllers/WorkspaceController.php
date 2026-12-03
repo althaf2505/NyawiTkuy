@@ -2,66 +2,117 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
+use App\Models\Business;
+use App\Models\Inquiry;
 use App\Models\Order;
-use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Models\Product;
-use App\Models\Quotation;
-use App\Models\QuotationOffer;
-use App\Models\Shipment;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class WorkspaceController extends Controller
 {
+    public function exporterDashboard(Request $request): View
+    {
+        $user = $request->user();
+        $business = $user->business;
+
+        $stats = [
+            'total_products' => 0,
+            'active_products' => 0,
+            'pending_products' => 0,
+            'total_inquiries' => 0,
+            'active_negotiations' => 0,
+            'total_orders' => 0,
+            'orders_awaiting_payment' => 0,
+            'paid_orders' => 0,
+            'shipping_orders' => 0,
+        ];
+
+        $recentInquiries = collect();
+        $recentOrders = collect();
+
+        if ($business) {
+            $stats = [
+                'total_products' => $business->products()->count(),
+                'active_products' => $business->products()->where('verification_status', 'approved')->where('status', 'approved')->count(),
+                'pending_products' => $business->products()->where('verification_status', 'pending')->count(),
+                'total_inquiries' => $business->inquiries()->count(),
+                'active_negotiations' => $business->inquiries()->whereIn('status', ['responded', 'negotiating'])->count(),
+                'total_orders' => $business->orders()->count(),
+                'orders_awaiting_payment' => $business->orders()->whereIn('status', ['pending_payment', 'payment_review'])->count(),
+                'paid_orders' => $business->orders()->whereIn('status', ['processing', 'shipped', 'completed'])->count(),
+                'shipping_orders' => $business->orders()->where('status', 'shipped')->count(),
+            ];
+
+            $recentInquiries = $business->inquiries()
+                ->with(['buyer', 'product'])
+                ->latest()
+                ->take(5)
+                ->get();
+
+            $recentOrders = $business->orders()
+                ->with(['buyer', 'product'])
+                ->latest()
+                ->take(5)
+                ->get();
+        }
+
+        return view('exporter.dashboard', compact('business', 'stats', 'recentInquiries', 'recentOrders'));
+    }
+
     public function buyerDashboard(Request $request): View
     {
         $user = $request->user();
 
-        return view('workspace.dashboard', [
-            'workspace' => 'buyer',
-            'title' => 'Buyer dashboard',
-            'metrics' => [
-                ['label' => 'Active RFQs', 'value' => Quotation::query()->where('user_id', $user->id)->whereIn('status', ['submitted', 'under_review', 'quoted'])->count()],
-                ['label' => 'Orders in progress', 'value' => Order::query()->where('user_id', $user->id)->whereIn('status', ['awaiting_payment', 'processing', 'shipped'])->count()],
-                ['label' => 'Shipments', 'value' => Shipment::query()->whereHas('order', fn ($query) => $query->where('user_id', $user->id))->count()],
-            ],
-            'items' => Quotation::query()->where('user_id', $user->id)->latest()->take(5)->get(),
-        ]);
+        $stats = [
+            'total_inquiries' => Inquiry::query()->where('buyer_id', $user->id)->count(),
+            'active_negotiations' => Inquiry::query()->where('buyer_id', $user->id)->whereIn('status', ['responded', 'negotiating'])->count(),
+            'total_orders' => Order::query()->where('buyer_id', $user->id)->count(),
+            'pending_payments' => Order::query()->where('buyer_id', $user->id)->whereIn('status', ['pending_payment', 'payment_review'])->count(),
+            'verified_payments' => Payment::query()->where('buyer_id', $user->id)->where('payment_status', 'verified')->count(),
+            'active_shipments' => Order::query()->where('buyer_id', $user->id)->whereIn('status', ['processing', 'shipped'])->count(),
+        ];
+
+        $recentInquiries = Inquiry::query()
+            ->where('buyer_id', $user->id)
+            ->with(['exporter', 'product', 'latestNegotiation'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $recentOrders = Order::query()
+            ->where('buyer_id', $user->id)
+            ->with(['exporter', 'product', 'latestTracking'])
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('buyer.dashboard', compact('stats', 'recentInquiries', 'recentOrders'));
     }
 
     public function adminDashboard(): View
     {
-        $totalProducts = Product::query()->count();
-        $totalBuyers = User::query()->where('role', 'buyer')->count();
-        $incomingRfqs = Quotation::query()->where('status', 'submitted')->count();
-        $activeOffers = QuotationOffer::query()->whereIn('status', ['sent', 'countered'])->count();
-        $totalOrders = Order::query()->count();
-        $pendingPayments = Payment::query()->whereIn('status', ['submitted', 'pending'])->count();
-        $activeShipments = Shipment::query()->whereIn('status', ['preparing', 'ready_to_ship', 'in_transit'])->count();
-        $totalRevenue = (float) Order::query()->whereIn('status', ['processing', 'shipped', 'completed'])->sum('total_amount');
-        $completedOrders = Order::query()->where('status', 'completed')->count();
+        $stats = [
+            'total_users' => User::query()->count(),
+            'total_exporters' => User::query()->where('role', 'exporter')->count(),
+            'total_buyers' => User::query()->where('role', 'buyer')->count(),
+            'pending_exporters' => Business::query()->where('verification_status', 'pending')->count(),
+            'pending_products' => Product::query()->where('verification_status', 'pending')->count(),
+            'total_products' => Product::query()->count(),
+            'total_inquiries' => Inquiry::query()->count(),
+            'total_orders' => Order::query()->count(),
+            'pending_payments' => Payment::query()->where('payment_status', 'waiting_verification')->count(),
+            'verified_payments' => Payment::query()->where('payment_status', 'verified')->count(),
+        ];
 
-        return view('workspace.dashboard', [
-            'workspace' => 'admin',
-            'title' => 'Dashboard Eksportir (Admin)',
-            'metrics' => [
-                ['label' => 'Total Produk', 'value' => $totalProducts],
-                ['label' => 'Total Buyer', 'value' => $totalBuyers],
-                ['label' => 'RFQ Masuk', 'value' => $incomingRfqs],
-                ['label' => 'Penawaran Aktif', 'value' => $activeOffers],
-                ['label' => 'Total Pesanan (Order)', 'value' => $totalOrders],
-                ['label' => 'Menunggu Verifikasi Pembayaran', 'value' => $pendingPayments],
-                ['label' => 'Pengiriman Berjalan', 'value' => $activeShipments],
-                ['label' => 'Pesanan Selesai', 'value' => $completedOrders],
-            ],
-            'summary' => [
-                'total_revenue' => $totalRevenue,
-                'completed_orders' => $completedOrders,
-                'pending_payments' => $pendingPayments,
-            ],
-            'items' => Quotation::query()->with(['user', 'items.product'])->latest()->take(6)->get(),
-        ]);
+        $pendingBusinesses = Business::query()->with('user')->where('verification_status', 'pending')->latest()->take(5)->get();
+        $pendingProductsList = Product::query()->with(['exporter', 'category'])->where('verification_status', 'pending')->latest()->take(5)->get();
+        $pendingPaymentsList = Payment::query()->with(['order.exporter', 'buyer'])->where('payment_status', 'waiting_verification')->latest()->take(5)->get();
+        $recentLogs = ActivityLog::query()->with('user')->latest('created_at')->take(8)->get();
+
+        return view('admin.dashboard', compact('stats', 'pendingBusinesses', 'pendingProductsList', 'pendingPaymentsList', 'recentLogs'));
     }
 }
