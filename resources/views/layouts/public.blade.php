@@ -103,7 +103,7 @@
             <div>
                 <p class="footer-heading">{{ __('footer.col_contact') }}</p>
                 <ul class="footer-list">
-                    <li>Menara Palma Lt. 12, Jakarta Selatan</li>
+                    <li>Bandar Lampung, Indonesia</li>
                     <li>Belawan &amp; Panjang Export Desk</li>
                     <li class="font-mono-num">trade@palmtrade.id</li>
                     <li class="font-mono-num">+62 21 5098 4410</li>

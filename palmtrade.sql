@@ -1215,7 +1215,7 @@ COPY public.users (id, name, email, email_verified_at, password, role, country, 
 7	althaf zabran ismail	aal@palmtrade.id	2026-12-01 18:53:27	$2y$12$UYrVwdOdkPz6XJPz8dwOVuOuIphesosUXAq6eZL/S21sUxCED7aT6	exporter	Indonesia	089542924007	PT Unila	jl. sewu3 no4 rt 013/004 ARENJAYA, BEKASI TIMUR	approved	\N	2026-12-01 18:53:27	2026-12-01 20:37:01	id
 2	Marcus Tan	buyer@palmtrade.id	2026-12-01 13:11:29	$2y$12$EBRItaIxisnzB1zedUhFSuOeMgkA2OwGkjX166F.6U9OcuT1.Tqna	buyer	Singapore	+65 6812 9000	Global Oils Pte Ltd	10 Marina Boulevard, Marina Bay Financial Centre, Singapore	approved	\N	2026-12-01 13:11:29	2026-12-01 20:38:34	id
 4	Rina Kusuma	ivomas@palmtrade.id	2026-12-01 13:11:31	$2y$12$JAxBQ//De./s6H3X99c59uZVzant2aoebA/qSl/g5b3pyZzb8sJAG	exporter	Indonesia	+62 21 5795 8822	PT Salim Ivomas Tbk	Sudirman Plaza Indofood Tower, Jakarta Selatan & Pelabuhan Tanjung Priok	approved	\N	2026-12-01 13:11:32	2026-12-01 20:45:08	id
-1	PalmTrade Platform Admin	admin@palmtrade.id	2026-12-01 13:11:28	$2y$12$Wu54hfLC511BV5DMm.er6uA3/hxD5DYvKWvmdmDS2fMkPuf/6VFgC	admin	Indonesia	+62 21 5098 4410	PalmTrade Indonesia	Menara Palma Lt. 12, Jakarta Selatan, Indonesia	approved	\N	2026-12-01 13:11:29	2026-12-03 13:36:56	id
+1	PalmTrade Platform Admin	admin@palmtrade.id	2026-12-01 13:11:28	$2y$12$Wu54hfLC511BV5DMm.er6uA3/hxD5DYvKWvmdmDS2fMkPuf/6VFgC	admin	Indonesia	+62 21 5098 4410	PalmTrade Indonesia	Bandar Lampung, Indonesia	approved	\N	2026-12-01 13:11:29	2026-12-03 13:36:56	id
 \.
 
 

@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
                 'country' => 'Indonesia',
                 'phone' => '+62 21 5098 4410',
                 'company_name' => 'PalmTrade Indonesia',
-                'business_address' => 'Menara Palma Lt. 12, Jakarta Selatan, Indonesia',
+                'business_address' => 'Bandar Lampung, Indonesia',
                 'status' => 'approved',
                 'email_verified_at' => now(),
             ]
